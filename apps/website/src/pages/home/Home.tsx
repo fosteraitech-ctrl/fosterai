@@ -717,7 +717,7 @@ const Home = () => {
               <div className="team-top-row grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
                 <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="team-copy-column flex h-full flex-col justify-start">
                   <p className="section-kicker team-section-kicker">Meet the Team</p>
-                  <h2 className="section-title team-section-title">A high-performing team built for product delivery and scale</h2>
+                  <h2 className="section-title mt-3">A high-performing team built for product delivery and scale</h2>
                   <p className="section-subtitle team-section-subtitle max-w-2xl">
                     We combine senior product thinking, modern engineering, and operational discipline to build software, AI systems, and enterprise platforms that feel polished from day one.
                   </p>

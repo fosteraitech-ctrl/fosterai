@@ -1055,19 +1055,10 @@
   padding: 0.5rem 0.9rem;
 }
 
-.team-section-title {
-  margin-top: 1rem;
-  font-size: clamp(2.15rem, 2.6vw + 1.2rem, 3.45rem);
-  font-weight: 700;
-  line-height: 1.08;
-  max-width: 16ch;
-}
-
 .team-section-subtitle {
   margin-top: 1.15rem;
   font-size: 1.02rem;
   line-height: 1.85;
-  max-width: 36ch;
 }
 
 .team-highlights-row {

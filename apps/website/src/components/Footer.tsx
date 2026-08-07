@@ -4,8 +4,8 @@ import { FaInstagram, FaLinkedinIn } from 'react-icons/fa';
 const quickLinks = [
   { label: 'Home', href: '/#home' },
   { label: 'About', href: '/#about' },
-  { label: 'Our Work', href: '/#projects' },
   { label: 'Team', href: '/#team' },
+  { label: 'Talent & Careers', href: '/talent' },
   { label: 'Contact', href: '/#contact' },
 ];
 

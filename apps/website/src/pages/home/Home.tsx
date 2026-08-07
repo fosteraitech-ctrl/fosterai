@@ -1,19 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/pagination';
 import {
   FaArrowRight,
   FaBrain,
   FaBriefcase,
   FaBuilding,
   FaChartLine,
-  FaChevronLeft,
-  FaChevronRight,
   FaCloud,
   FaCode,
   FaDatabase,
@@ -42,7 +36,6 @@ import { products } from '../../data/products';
 import { getImageUrl } from '../../util/imageConfig';
 import apiConfig from '../../util/apiConfig';
 import { useSeo } from '../../util/useSeo';
-import { sliderBreakpoints, teamSliderBreakpoints, sliderAutoplay } from '../../util/sliderConfig';
 import './home-modern.css';
 
 const defaultServices = [
@@ -139,6 +132,36 @@ const businessVerticals = [
   },
 ];
 
+const teamHighlights = [
+  { title: 'Product-led delivery', text: 'Discovery, architecture, execution, and deployment are handled as one connected experience.' },
+  { title: 'Senior engineering depth', text: 'Our team blends AI, cloud, enterprise systems, and product design under one roof.' },
+  { title: 'Hands-on partnership', text: 'We stay close to your team from kickoff to launch and beyond through iterative support.' },
+];
+
+const fallbackTeamMembers = [
+  {
+    _id: 'fallback-1',
+    trainer_name: 'Rohit Kumar',
+    trainer_role: 'Founder & Technology Lead',
+    trainer_expertise: 'AI Systems, Product Strategy, Cloud Engineering',
+    trainer_description: 'Leads product vision, architecture, and delivery for enterprise-grade software and AI solutions.',
+  },
+  {
+    _id: 'fallback-2',
+    trainer_name: 'Aarav Sharma',
+    trainer_role: 'Lead Software Engineer',
+    trainer_expertise: 'React, Node.js, Full Stack Delivery',
+    trainer_description: 'Builds scalable product experiences and high-quality engineering systems for modern digital platforms.',
+  },
+  {
+    _id: 'fallback-3',
+    trainer_name: 'Neha Verma',
+    trainer_role: 'AI & Data Specialist',
+    trainer_expertise: 'Machine Learning, Automation, Analytics',
+    trainer_description: 'Designs practical AI workflows and data-driven solutions that improve operations and decision-making.',
+  },
+];
+
 const industries = [
   { label: 'Education', icon: <FaSchool />, link: '/products/school-erp' },
   { label: 'Healthcare', icon: <FaHospital />, link: '/products/hospital-management-system' },
@@ -182,19 +205,15 @@ const CounterCard = ({ value, label, suffix = '' }: { value: number; label: stri
 };
 
 const Home = () => {
-  const [activeProjectFilter, setActiveProjectFilter] = useState('All Projects');
   const [activeMentorCategory, setActiveMentorCategory] = useState('All');
   const [contactAudience, setContactAudience] = useState<'business' | 'student'>('business');
   const [inquiryForm, setInquiryForm] = useState({ fullName: '', email: '', phone: '', interest: businessInterests[0], message: '' });
   const [isSubmittingInquiry, setIsSubmittingInquiry] = useState(false);
   const [cmsStats, setCmsStats] = useState<any[]>([]);
-  const [cmsProjects, setCmsProjects] = useState<any[]>([]);
   const [cmsServices, setCmsServices] = useState<any[]>([]);
   const [cmsTechnologies, setCmsTechnologies] = useState<any[]>([]);
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const projectSwiperRef = useRef<any>(null);
-  const teamSwiperRef = useRef<any>(null);
 
   useSeo({
     title: 'FosterAI Technologies | AI, Software & Enterprise Solutions',
@@ -222,8 +241,7 @@ const Home = () => {
           setTeamMembers(data.trainers || []);
         }
         if (projectsRes.status === 'fulfilled' && projectsRes.value.ok) {
-          const data = await projectsRes.value.json();
-          setCmsProjects(data.items || []);
+          await projectsRes.value.json();
         }
         if (servicesRes.status === 'fulfilled' && servicesRes.value.ok) {
           const data = await servicesRes.value.json();
@@ -271,28 +289,6 @@ const Home = () => {
     });
     return mapped.length ? mapped : defaultTechnologies;
   }, [cmsTechnologies]);
-  const projectFilters = ['All Projects', 'AI/ML', 'MERN Stack', 'Cloud', 'Data Analytics'];
-
-  const projects = useMemo(() => {
-    const mapped = cmsProjects.map((item) => ({
-      id: item._id,
-      title: item.title || 'Project',
-      description: item.description || 'Project details coming soon.',
-      tech: (item.subtitle || '').split(',').map((tag: string) => tag.trim()).filter(Boolean),
-      category: item.category || 'All Projects',
-      image: item.image ? getImageUrl(item.image) : '',
-      cta: item?.meta?.cta || 'Case Study',
-      link: item.link || '#',
-    }));
-    return mapped;
-  }, [cmsProjects]);
-
-  const filteredProjects = useMemo(() => {
-    if (activeProjectFilter === 'All Projects') return projects;
-    return projects.filter((project) => (project.category || '').toLowerCase().includes(activeProjectFilter.toLowerCase()));
-  }, [projects, activeProjectFilter]);
-  const visibleProjects = filteredProjects.length ? filteredProjects : projects;
-
   const mentorCategories = ['All', 'AI Engineers', 'MERN Stack Engineers', 'Cloud Experts', 'Career Coaches'];
   const filteredMentors = useMemo(() => {
     if (activeMentorCategory === 'All') return teamMembers;
@@ -308,6 +304,78 @@ const Home = () => {
       return keywords.some((k) => hay.includes(k));
     });
   }, [teamMembers, activeMentorCategory]);
+
+  const visibleTeamMembers = useMemo(() => {
+    const members = filteredMentors.length ? filteredMentors : teamMembers;
+    const selected = members.length ? members : fallbackTeamMembers;
+    return selected.slice(0, 3);
+  }, [filteredMentors, teamMembers]);
+
+  const teamSliderMembers = useMemo(() => {
+    const base = visibleTeamMembers.length ? visibleTeamMembers : fallbackTeamMembers;
+    const minCards = 6;
+    const filled = [...base];
+    while (filled.length < minCards) {
+      filled.push(...base.map((member, index) => ({
+        ...member,
+        _id: `${member._id || member.trainer_name}-fill-${filled.length + index}`,
+      })));
+    }
+    return filled;
+  }, [visibleTeamMembers]);
+
+  const renderTeamMemberCard = (member: any, key: string) => (
+    <article key={key} className="team-member-card flex h-full flex-col overflow-hidden">
+      <div className="team-member-image-wrap overflow-hidden">
+        {member.trainer_image ? (
+          <img
+            src={getImageUrl(member.trainer_image?.replace(/\\/g, '/'))}
+            alt={member.trainer_name}
+            loading="lazy"
+            decoding="async"
+            className="team-member-image h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-cyan-50 text-sm font-semibold text-slate-600">
+            Professional Profile
+          </div>
+        )}
+      </div>
+      <div className="team-member-content flex-1 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold text-cyan-700">{member.trainer_role || member.trainer_expertise}</p>
+            <h3 className="mt-2 text-lg font-semibold text-slate-900">{member.trainer_name}</h3>
+          </div>
+          {member.trainer_linkedin_url ? (
+            <a
+              href={member.trainer_linkedin_url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${member.trainer_name} LinkedIn profile`}
+              className="team-linkedin-btn inline-flex h-9 w-9 items-center justify-center rounded-full border border-cyan-700/20 bg-cyan-50 text-cyan-700 transition hover:border-cyan-400/60 hover:text-cyan-600"
+            >
+              <FaLinkedin />
+            </a>
+          ) : null}
+        </div>
+        <p className="mt-3 text-sm leading-7 text-slate-600">
+          {member.trainer_description || 'Experienced professional focused on building dependable digital solutions.'}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {String(member.trainer_expertise || '')
+            .split(',')
+            .filter(Boolean)
+            .slice(0, 3)
+            .map((tag: string) => (
+              <span key={tag} className="rounded-full border border-cyan-900/10 bg-cyan-50 px-2.5 py-1 text-[11px] font-semibold text-cyan-800">
+                {tag.trim()}
+              </span>
+            ))}
+        </div>
+      </div>
+    </article>
+  );
 
   const onAudienceChange = (audience: 'business' | 'student') => {
     setContactAudience(audience);
@@ -643,81 +711,78 @@ const Home = () => {
           </div>
         </section>
 
-        <section id="projects" className="section-anchor section-divider relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-cyan-900/40 px-6 py-10 sm:px-10">
-          <div className="project-bg-glow" />
-          <motion.h2 variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="section-title relative">
-            Selected Work & Delivery Case Studies
-          </motion.h2>
-          <motion.p variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="section-subtitle relative mt-3 max-w-3xl">
-            Real-world products, operational systems, and AI solutions designed to turn business requirements into dependable digital experiences.
-          </motion.p>
-          <div className="relative mt-6 flex flex-wrap gap-2">
-            {projectFilters.map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => setActiveProjectFilter(filter)}
-                className={`filter-tab ${activeProjectFilter === filter ? 'filter-tab-active' : ''}`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-          <div className="relative mt-8">
-            <div className="mb-4 flex items-center justify-end gap-2">
-              <button type="button" className="slider-nav-btn" aria-label="Previous projects" onClick={() => projectSwiperRef.current?.slidePrev()}>
-                <FaChevronLeft />
-              </button>
-              <button type="button" className="slider-nav-btn" aria-label="Next projects" onClick={() => projectSwiperRef.current?.slideNext()}>
-                <FaChevronRight />
-              </button>
-            </div>
-            <Swiper
-              modules={[Autoplay, Pagination]}
-              onSwiper={(swiper) => { projectSwiperRef.current = swiper; }}
-              autoplay={sliderAutoplay}
-              loop
-              speed={900}
-              spaceBetween={24}
-              slidesPerView={1}
-              allowTouchMove
-              grabCursor
-              watchOverflow
-              pagination={{ clickable: true }}
-              className="custom-scrollbar py-4"
-              breakpoints={sliderBreakpoints}
-            >
-              {visibleProjects.map((project) => (
-                <SwiperSlide key={project.id} className="!h-auto">
-                  <article className="ai-glass ai-hover overflow-hidden rounded-xl p-4">
-                    {project.image ? (
-                      <img src={project.image} alt={project.title} loading="lazy" decoding="async" className="h-44 w-full rounded-xl object-cover" />
-                    ) : (
-                      <div className="flex h-44 w-full items-center justify-center rounded-xl border border-cyan-900/40 bg-slate-900/60 text-xs text-slate-400">Project Screenshot</div>
-                    )}
-                    <h3 className="mt-4 text-lg font-semibold text-white">{project.title}</h3>
-                    <p className="mt-2 line-clamp-2 text-sm text-slate-300">{project.description}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {(project.tech.length ? project.tech : ['Technology']).slice(0, 4).map((tag: string) => (
-                        <span key={tag} className="rounded-full border border-cyan-900/40 bg-slate-900/60 px-2 py-1 text-[11px] text-slate-200">{tag}</span>
+        <section id="team" className="section-anchor section-divider mx-auto max-w-7xl">
+          <div className="team-showcase-shell">
+            <div className="team-layout flex flex-col gap-6">
+              <div className="team-top-row grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch">
+                <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="team-copy-column flex h-full flex-col justify-start">
+                  <p className="section-kicker team-section-kicker">Meet the Team</p>
+                  <h2 className="section-title team-section-title">A high-performing team built for product delivery and scale</h2>
+                  <p className="section-subtitle team-section-subtitle max-w-2xl">
+                    We combine senior product thinking, modern engineering, and operational discipline to build software, AI systems, and enterprise platforms that feel polished from day one.
+                  </p>
+                </motion.div>
+                <div className="team-showcase-slider h-full w-full" aria-label="Team members showcase">
+                  {loading ? (
+                    <div className="team-showcase-track team-showcase-track--static">
+                      <div className="team-showcase-group">
+                        {[1, 2, 3].map((key) => (
+                          <div key={key} className="skeleton-card h-72 w-[280px] shrink-0 rounded-2xl" />
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="team-showcase-track">
+                      {[0, 1].map((copy) => (
+                        <div
+                          key={`team-slider-copy-${copy}`}
+                          className="team-showcase-group"
+                          aria-hidden={copy === 1}
+                        >
+                          {teamSliderMembers.map((member: any, index: number) =>
+                            renderTeamMemberCard(
+                              member,
+                              `${copy}-${member._id || member.trainer_name}-${index}`
+                            )
+                          )}
+                        </div>
                       ))}
                     </div>
-                    <a href={project.link} target="_blank" rel="noreferrer" className="link-arrow-hover mt-4 inline-flex items-center text-sm font-semibold text-cyan-300 hover:text-cyan-200">
-                      {project.cta} <FaArrowRight className="ml-1" />
-                    </a>
-                  </article>
-                </SwiperSlide>
-              ))}
-            </Swiper>
+                  )}
+                </div>
+              </div>
+              <div className="team-highlights-row grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {teamHighlights.map((item) => (
+                  <div key={item.title} className="team-showcase-card">
+                    <strong>{item.title}</strong>
+                    <p>{item.text}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="team-metrics-card w-full">
+                <div>
+                  <span>40+</span>
+                  <p>Delivery specialists</p>
+                </div>
+                <div>
+                  <span>8+</span>
+                  <p>Core capability areas</p>
+                </div>
+                <div>
+                  <span>100%</span>
+                  <p>execution focus</p>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section id="team" className="section-anchor section-divider mx-auto max-w-7xl">
+        <section id="experts" className="section-anchor section-divider mx-auto max-w-7xl">
           <motion.h2 variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="section-title">
-            Meet Our Team
+            Meet the Experts Behind the Delivery
           </motion.h2>
           <motion.p variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="section-subtitle mt-3 max-w-3xl">
-            The engineers, architects, and industry professionals driving delivery and innovation at FosterAI.
+            Filter the team by focus area to see the specialists best aligned with your next product or platform initiative.
           </motion.p>
           <div className="mt-4 flex flex-wrap gap-2">
             {mentorCategories.map((category) => (
@@ -726,64 +791,16 @@ const Home = () => {
               </button>
             ))}
           </div>
-          {loading ? (
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((key) => <div key={key} className="skeleton-card h-72 rounded-2xl" />)}
-            </div>
-          ) : (
-            <div className="mt-8">
-              <div className="mb-4 flex items-center justify-end gap-2">
-                <button type="button" className="slider-nav-btn" aria-label="Previous team" onClick={() => teamSwiperRef.current?.slidePrev()}>
-                  <FaChevronLeft />
-                </button>
-                <button type="button" className="slider-nav-btn" aria-label="Next team" onClick={() => teamSwiperRef.current?.slideNext()}>
-                  <FaChevronRight />
-                </button>
-              </div>
-              <Swiper
-                modules={[Autoplay, Pagination]}
-                onSwiper={(swiper) => { teamSwiperRef.current = swiper; }}
-                autoplay={sliderAutoplay}
-                loop
-                speed={900}
-                spaceBetween={24}
-                slidesPerView={1}
-                allowTouchMove
-                grabCursor
-                watchOverflow
-                pagination={{ clickable: true }}
-                className="custom-scrollbar py-4"
-                breakpoints={teamSliderBreakpoints}
-              >
-                {(filteredMentors.length ? filteredMentors : teamMembers).map((member: any) => (
-                  <SwiperSlide key={member._id} className="!h-auto">
-                    <article className="team-member-card ai-glass ai-hover mx-auto h-full w-full max-w-[340px] overflow-hidden rounded-2xl">
-                      <div className="border-b border-cyan-900/40 px-5 py-3 text-center">
-                        <h3 className="text-lg font-semibold text-white">{member.trainer_name}</h3>
-                      </div>
-                      <div className="team-member-image-wrap overflow-hidden border-b border-cyan-900/50">
-                        {member.trainer_image ? <img src={getImageUrl(member.trainer_image?.replace(/\\/g, '/'))} alt={member.trainer_name} loading="lazy" decoding="async" className="team-member-image h-full w-full object-cover" /> : null}
-                      </div>
-                      <div className="team-member-content p-5">
-                        <p className="text-xs text-cyan-300">{member.trainer_role || member.trainer_expertise}</p>
-                        <p className="mt-2 text-xs text-slate-400">{member.trainer_experience ? `${member.trainer_experience} years experience` : ''}</p>
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {String(member.trainer_expertise || '').split(',').filter(Boolean).slice(0, 3).map((tag: string) => (
-                            <span key={tag} className="rounded-full border border-cyan-900/40 bg-slate-900/60 px-2 py-1 text-[11px] text-slate-200">{tag.trim()}</span>
-                          ))}
-                        </div>
-                        {member.trainer_linkedin_url ? (
-                          <a href={member.trainer_linkedin_url} target="_blank" rel="noreferrer" aria-label={`${member.trainer_name} LinkedIn profile`} className="team-linkedin-btn mt-4 inline-flex h-9 w-9 items-center justify-center rounded-full border border-cyan-700/40 bg-slate-900/70 text-cyan-300 transition hover:border-cyan-400/60 hover:text-cyan-200">
-                            <FaLinkedin />
-                          </a>
-                        ) : null}
-                      </div>
-                    </article>
-                  </SwiperSlide>
-                ))}
-              </Swiper>
-            </div>
-          )}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleTeamMembers.slice(0, 3).map((member: any) => (
+              <motion.article key={member._id} variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="team-spotlight-card">
+                <div className="team-spotlight-badge">Specialist</div>
+                <h3 className="mt-3 text-lg font-semibold text-slate-900">{member.trainer_name}</h3>
+                <p className="mt-2 text-sm font-medium text-cyan-700">{member.trainer_role || member.trainer_expertise}</p>
+                <p className="mt-2 text-sm leading-7 text-slate-600">{member.trainer_description || 'Experienced professional focused on building dependable digital solutions.'}</p>
+              </motion.article>
+            ))}
+          </div>
         </section>
 
         <section className="section-anchor section-divider mx-auto max-w-7xl">
@@ -816,7 +833,7 @@ const Home = () => {
             <p className="mt-4 max-w-3xl text-slate-300">Partner with FosterAI for software development, AI solutions, cloud infrastructure, enterprise products, and technical talent.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#contact" className="ai-btn-primary">Book a Consultation <FaArrowRight className="ml-2 inline" /></a>
-              <a href="#projects" className="ai-btn-secondary">Explore Our Work</a>
+              <a href="#team" className="ai-btn-secondary">Meet the Team</a>
             </div>
           </motion.article>
         </section>

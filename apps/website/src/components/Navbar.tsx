@@ -7,7 +7,7 @@ import { products } from '../data/products';
 const anchorLinks = [
   { id: 'home', label: 'Home', hash: '#home' },
   { id: 'about', label: 'About', hash: '#about' },
-  { id: 'work', label: 'Work', hash: '#projects' },
+  { id: 'team', label: 'Team', hash: '#team' },
 ];
 
 const servicesQuickLinks = services.slice(0, 6);
@@ -30,7 +30,7 @@ const Navbar = () => {
     const handleScroll = () => {
       const scrollY = window.scrollY + 120;
       for (const link of [...anchorLinks, { id: 'contact', label: 'Contact', hash: '#contact' }]) {
-        const el = document.getElementById(link.id === 'work' ? 'projects' : link.id);
+        const el = document.getElementById(link.id);
         if (!el) continue;
         const start = el.offsetTop;
         const end = start + el.offsetHeight;
@@ -162,13 +162,13 @@ const Navbar = () => {
               </div>
 
               <Link
-                to={isHome ? '#projects' : '/#projects'}
+                to={isHome ? '#team' : '/#team'}
                 onClick={closeMobileMenu}
                 className={`nav-underline relative px-3 py-3 lg:py-2 text-left text-sm font-medium transition ${
-                  isHome && activeAnchor === 'work' ? 'nav-active text-[#0b46c4]' : 'text-slate-700 hover:text-[#0b46c4]'
+                  isHome && activeAnchor === 'team' ? 'nav-active text-[#0b46c4]' : 'text-slate-700 hover:text-[#0b46c4]'
                 }`}
               >
-                Work
+                Team
               </Link>
 
               <Link

@@ -62,7 +62,7 @@ function App() {
           <Route path="/courses" element={<Navigate to="/talent" replace />} />
           <Route path="/teams" element={<Navigate to="/#team" replace />} />
           <Route path="/trainers" element={<Navigate to="/#team" replace />} />
-          <Route path="/our-trainees" element={<Navigate to="/#projects" replace />} />
+          <Route path="/our-trainees" element={<Navigate to="/#team" replace />} />
           <Route path="/contactus" element={<Navigate to="/#contact" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

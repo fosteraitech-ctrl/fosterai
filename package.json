@@ -1,0 +1,22 @@
+{
+  "name": "fosterai-root",
+  "private": true,
+  "version": "1.0.0",
+
+  "workspaces": [
+    "apps/*",
+    "backend"
+  ],
+
+  "scripts": {
+    "dev": "npm run dev --workspace=website",
+    "website": "npm run dev --workspace=website",
+    "admin": "npm run dev --workspace=admin",
+    "student": "npm run dev --workspace=student",
+    "backend": "npm run dev --workspace=backend",
+
+    "build": "npm run build --workspaces",
+
+    "install-all": "npm install"
+  }
+}

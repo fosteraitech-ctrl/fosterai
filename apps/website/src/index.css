@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #1463ff;
+  --primary-dark: #0b46c4;
+  --light: #f5f8fc;
+  --dark: #101828;
+  --line: #dce5f0;
+}
+
+
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  background-color: #f7f9fc;
+  color: #101828;
+  -webkit-font-smoothing: antialiased;
+}
+html {
+  scroll-behavior: smooth;
+}
+.section-anchor {
+  scroll-margin-top: 90px;
+}

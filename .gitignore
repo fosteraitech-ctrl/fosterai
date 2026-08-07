@@ -1,0 +1,26 @@
+# Ignore every node_modules folder anywhere
+**/node_modules/
+
+# Environment files
+**/.env
+**/.env.*
+
+# Build folders
+**/dist/
+**/build/
+**/.next/
+**/.vite/
+
+# Logs
+**/*.log
+
+# Coverage
+**/coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

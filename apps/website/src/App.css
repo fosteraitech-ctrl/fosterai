@@ -1,0 +1,218 @@
+.site-navbar {
+  box-shadow: 0 1px 0 rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.04);
+}
+
+.brand-mark {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #1463ff;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  bottom: 2px;
+  width: calc(100% - 24px);
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background-color: #1463ff;
+  transition: transform 0.25s ease;
+}
+
+.nav-underline:hover::after,
+.nav-underline.nav-active::after {
+  transform: scaleX(1);
+}
+
+.site-footer .footer-link:hover {
+  color: #60a5fa;
+}
+
+.site-footer .social-pill {
+  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.nav-dropdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.4rem 0.75rem 0.75rem;
+}
+
+@media (max-width: 1023px) {
+  .nav-dropdown {
+    margin: 0.25rem 0 0.5rem 0.75rem;
+    border-left: 2px solid #eef2f7;
+    padding-left: 0.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav-dropdown {
+    z-index: 60;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 20px 45px rgba(16, 24, 40, 0.14);
+    padding: 0.9rem 0.6rem 0.6rem;
+    gap: 3px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+  }
+
+  .nav-dropdown::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 24px;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-left: 1px solid #dce5f0;
+    border-top: 1px solid #dce5f0;
+    transform: rotate(45deg);
+  }
+
+  .nav-dropdown.nav-dropdown-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+}
+
+.nav-dropdown-label {
+  padding: 0.35rem 0.65rem;
+  color: #94a3b8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: #344054;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-dropdown-link:hover {
+  background: #eef4ff;
+  color: #1463ff;
+}
+
+.nav-dropdown-link-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #eef4ff;
+  color: #1463ff;
+  font-size: 0.9rem;
+}
+
+.nav-dropdown-link-all {
+  margin-top: 0.3rem;
+  border-top: 1px solid #eef2f7;
+  padding-top: 0.7rem;
+  font-weight: 700;
+  color: #0b46c4;
+}
+
+.nav-dropdown-link-all svg,
+.link-arrow-hover svg {
+  transition: transform 0.2s ease;
+}
+
+.nav-dropdown-link-all:hover svg,
+.link-arrow-hover:hover svg {
+  transform: translateX(3px);
+}
+
+.auth-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(20, 99, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 99, 255, 0.06) 1px, transparent 1px),
+    #f5f8fc;
+  background-size: 40px 40px;
+}
+
+.auth-shell {
+  overflow: hidden;
+  border: 1px solid #dce5f0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(16, 24, 40, 0.12);
+}
+
+.auth-visual {
+  display: flex;
+  min-height: 520px;
+  align-items: flex-end;
+  padding: 48px;
+  background:
+    linear-gradient(145deg, rgba(8, 26, 56, 0.9), rgba(20, 99, 255, 0.72)),
+    url('./assets/img/technologies-banner.jpg') center/cover;
+  color: #fff;
+}
+
+.auth-visual h1 {
+  max-width: 460px;
+  margin: 16px 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.auth-visual p {
+  max-width: 460px;
+  color: #dbeafe;
+  line-height: 1.75;
+}
+
+.auth-kicker {
+  border-left: 3px solid #60a5fa;
+  padding-left: 10px;
+  color: #bfdbfe;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-form-panel {
+  min-height: 520px;
+  padding: 36px 18px;
+}
+
+@media (max-width: 899px) {
+  .auth-visual {
+    min-height: 280px;
+    padding: 32px;
+  }
+}

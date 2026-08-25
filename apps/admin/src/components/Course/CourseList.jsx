@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Table } from 'antd';
+import { Table, Spin } from 'antd';
 import Header from '../Header';
 import Sidebar from '../Sidebar';
 import FeatherIcon from "feather-icons-react";
@@ -162,11 +162,19 @@ const CoursesList = () => {
 
   // Handle loading and error states
   if (isLoading) {
-    return <div>Loading courses...</div>;
+    return (
+      <div className="loader">
+        <Spin />
+      </div>
+    );
   }
 
   if (error) {
-    return <div>Error: {error.message}</div>;
+    return (
+      <div className="loader">
+        <p className="text-danger mb-0">{error.message || 'Failed to load programs.'}</p>
+      </div>
+    );
   }
 
   return (

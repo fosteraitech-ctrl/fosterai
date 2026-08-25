@@ -1,3 +1,3 @@
-import TraineeIntern from "./TraineeIntern.js";
+import { Admin } from "./index.js";
 
-export default TraineeIntern;
+export default Admin;

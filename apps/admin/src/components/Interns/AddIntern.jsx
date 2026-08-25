@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import config from '../../services/apiConfig';
 
 const INTERN_PHOTO_INPUT_ID = "intern_photo";
+const PROFILE_OPTIONS = ['AWS', 'DATA ANALYTICS', 'AI/ML', 'MERN STACK', 'WEB DEVELOPMENT', 'Quality Assurance', 'Django'];
 
 const AddIntern = () => {
   const { control, handleSubmit, register, reset } = useForm();
@@ -31,7 +32,6 @@ const AddIntern = () => {
         dateOfBirth: trainee.dateOfBirth ? moment(trainee.dateOfBirth) : null,
         StartDate: trainee.StartDate ? moment(trainee.StartDate) : null,
         EndDate: trainee.EndDate ? moment(trainee.EndDate) : null,
-        coursesInterested: Array.isArray(trainee.coursesInterested) ? trainee.coursesInterested.join(", ") : "",
       });
     }
   }, [traineeData, reset]);
@@ -47,8 +47,6 @@ const AddIntern = () => {
           data.append(key, formData[key][0]);
         } else if (key === 'StartDate' || key === 'EndDate' || key === 'dateOfBirth') {
           data.append(key, new Date(formData[key]).toISOString());
-        } else if (key === 'coursesInterested') {
-          formData[key].split(',').forEach(course => data.append(key, course.trim()));
         } else {
           data.append(key, formData[key]);
         }
@@ -120,13 +118,50 @@ const AddIntern = () => {
                       </div>
 
                       {/* Full Name */}
-                      <div className="col-12 col-md-6 col-xl-12">
+                      <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
                           <label>Full Name <span className="login-danger">*</span></label>
                           <input
                             className="form-control"
                             type="text"
                             {...register('fullName', { required: true })}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Project Name */}
+                      <div className="col-12 col-md-6 col-xl-6">
+                        <div className="form-group local-forms">
+                          <label>Project Name</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            {...register('projectName')}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Profile Selected */}
+                      <div className="col-12 col-md-6 col-xl-6">
+                        <div className="form-group local-forms">
+                          <label>Profile Selected</label>
+                          <select className="form-control" {...register('InternsTechnology')}>
+                            <option value="">Select profile</option>
+                            {PROFILE_OPTIONS.map((option) => (
+                              <option key={option} value={option}>{option}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Father's Name */}
+                      <div className="col-12 col-md-6 col-xl-6">
+                        <div className="form-group local-forms">
+                          <label>Father's Name</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            {...register('FatherName')}
                           />
                         </div>
                       </div>
@@ -141,9 +176,9 @@ const AddIntern = () => {
                             render={({ field }) => (
                               <DatePicker
                                 className="form-control datetimepicker"
-                                format="YYYY-MM-DD"              // Date only
-                                picker="date"                    // Restrict to date only
-                                onChange={(date, dateString) => field.onChange(dateString)} // Send string to form
+                                format="YYYY-MM-DD"
+                                picker="date"
+                                onChange={(date, dateString) => field.onChange(dateString)}
                                 value={field.value ? moment(field.value, "YYYY-MM-DD") : null}
                               />
                             )}
@@ -155,18 +190,19 @@ const AddIntern = () => {
                       <div className="col-12 col-md-6 col-xl-4">
                         <div className="form-group local-forms">
                           <label>Gender <span className="login-danger">*</span></label>
-                          <input
-                            className="form-control"
-                            type="text"
-                            {...register('gender', { required: true })}
-                          />
+                          <select className="form-control" {...register('gender', { required: true })}>
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                          </select>
                         </div>
                       </div>
 
-                      {/* Email Address */}
-                      <div className="col-12 col-md-6 col-xl-6">
+                      {/* Email ID */}
+                      <div className="col-12 col-md-6 col-xl-4">
                         <div className="form-group local-forms">
-                          <label>Email Address <span className="login-danger">*</span></label>
+                          <label>Email ID <span className="login-danger">*</span></label>
                           <input
                             className="form-control"
                             type="email"
@@ -175,10 +211,10 @@ const AddIntern = () => {
                         </div>
                       </div>
 
-                      {/* Phone Number */}
-                      <div className="col-12 col-md-6 col-xl-4">
+                      {/* Mobile Number */}
+                      <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Phone Number <span className="login-danger">*</span></label>
+                          <label>Mobile Number <span className="login-danger">*</span></label>
                           <input
                             className="form-control"
                             type="text"
@@ -187,26 +223,14 @@ const AddIntern = () => {
                         </div>
                       </div>
 
-                      {/* Address */}
-                      <div className="col-12 col-md-6 col-xl-12">
+                      {/* Permanent Address */}
+                      <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Address <span className="login-danger">*</span></label>
+                          <label>Permanent Address <span className="login-danger">*</span></label>
                           <input
                             className="form-control"
                             type="text"
                             {...register('address', { required: true })}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Education Level */}
-                      <div className="col-12 col-md-6 col-xl-6">
-                        <div className="form-group local-forms">
-                          <label>Education Level <span className="login-danger">*</span></label>
-                          <input
-                            className="form-control"
-                            type="text"
-                            {...register('educationLevel', { required: true })}
                           />
                         </div>
                       </div>
@@ -223,51 +247,39 @@ const AddIntern = () => {
                         </div>
                       </div>
 
-                      {/* Courses Interested */}
+                      {/* Roll/Enrollment Number */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Courses Interested <span className="login-danger">*</span></label>
+                          <label>Roll/Enrollment Number</label>
                           <input
                             className="form-control"
                             type="text"
-                            placeholder="Enter courses separated by commas"
-                            {...register('coursesInterested', { required: true })}
+                            {...register('rollNumber')}
                           />
                         </div>
                       </div>
 
-                      {/* Certificate Number */}
+                      {/* Course/Branch */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Certificate Number <span className="login-danger">*</span></label>
+                          <label>Course/Branch</label>
                           <input
                             className="form-control"
                             type="text"
-                            {...register('CertificateNumber', { required: false })}
+                            {...register('courseBranch')}
                           />
                         </div>
                       </div>
 
-                      {/* Father Name */}
+                      {/* Semester and Year */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Father Name <span className="login-danger">*</span></label>
+                          <label>Semester and Year</label>
                           <input
                             className="form-control"
                             type="text"
-                            {...register('FatherName', { required: false })}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Interns Technology */}
-                      <div className="col-12 col-md-6 col-xl-6">
-                        <div className="form-group local-forms">
-                          <label>Interns Technology <span className="login-danger">*</span></label>
-                          <input
-                            className="form-control"
-                            type="text"
-                            {...register('InternsTechnology', { required: false })}
+                            placeholder="e.g. 6th Semester, 2026"
+                            {...register('semesterYear')}
                           />
                         </div>
                       </div>
@@ -275,7 +287,7 @@ const AddIntern = () => {
                       {/* Start Date */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Start Date <span className="login-danger">*</span></label>
+                          <label>Start Date</label>
                           <Controller
                             name="StartDate"
                             control={control}
@@ -293,7 +305,7 @@ const AddIntern = () => {
                       {/* End Date */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>End Date <span className="login-danger">*</span></label>
+                          <label>End Date</label>
                           <Controller
                             name="EndDate"
                             control={control}
@@ -307,33 +319,60 @@ const AddIntern = () => {
                           />
                         </div>
                       </div>
-                      {/* LinkedIn URL */}
+
+                      {/* IOL Reference Number */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>LinkedIn URL</label>
+                          <label>IOL Reference Number</label>
                           <input
                             className="form-control"
-                            type="url"
-                            {...register("trainee_linkedin_url")}
+                            type="text"
+                            {...register('iolReferenceNumber')}
                           />
                         </div>
                       </div>
 
-                      {/* Instagram URL */}
+                      {/* ICL Reference Number */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-forms">
-                          <label>Instagram URL</label>
+                          <label>ICL Reference Number</label>
                           <input
                             className="form-control"
-                            type="url"
-                            {...register("trainee_instagram_url")}
+                            type="text"
+                            {...register('iclReferenceNumber')}
                           />
                         </div>
                       </div>
-                      {/* Photo */}
+
+                      {/* Aadhar Number */}
+                      <div className="col-12 col-md-6 col-xl-6">
+                        <div className="form-group local-forms">
+                          <label>Aadhar Number</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            maxLength={12}
+                            {...register('aadharNumber')}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Company Name Currently Working */}
+                      <div className="col-12 col-md-6 col-xl-6">
+                        <div className="form-group local-forms">
+                          <label>Company Name (Currently Working)</label>
+                          <input
+                            className="form-control"
+                            type="text"
+                            {...register('companyName')}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Recent Photo */}
                       <div className="col-12 col-md-6 col-xl-6">
                         <div className="form-group local-top-form">
-                          <label className="local-top">Photo <span className="login-danger">*</span></label>
+                          <label className="local-top">Recent Photo <span className="login-danger">*</span></label>
                           <div className="settings-btn upload-files-avator">
                             <input
                               id={INTERN_PHOTO_INPUT_ID}

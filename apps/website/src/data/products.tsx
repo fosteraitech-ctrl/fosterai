@@ -16,6 +16,7 @@ export interface ProductItem {
   tagline: string;
   industry: string;
   icon: ReactNode;
+  image?: string;
   shortDesc: string;
   longDesc: string;
   features: string[];
@@ -169,4 +170,3 @@ export const products: ProductItem[] = [
   },
 ];
 
-export const getProductBySlug = (slug: string) => products.find((p) => p.slug === slug);

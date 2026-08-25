@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 // import "../../src/assets/js/app";
 // import { baricon1, imguser, logo, noteicon, noteicon1, searchnormal, settingicon01, user06 } from './imagepath';
 import {
@@ -15,8 +15,18 @@ import {
   noteicon1,
   rohit,
 } from "./imagepath";
+import { clearSession, getAdminProfile } from "../services/authToken";
 
 const Header = () => {
+  const navigate = useNavigate();
+  const admin = getAdminProfile();
+
+  const handleLogout = (e) => {
+    e.preventDefault();
+    clearSession();
+    navigate("/login", { replace: true });
+  };
+
   const handlesidebar = () => {
     document.body.classList.toggle("mini-sidebar");
   };
@@ -59,8 +69,7 @@ const Header = () => {
       <div className="header">
         <div className="header-left">
           <Link to="/" className="logo foster-brand-mark">
-            <span className="foster-brand-badge">F</span>
-            <span className="foster-brand-text">Foster<span className="foster-brand-accent">AI</span></span>
+            <img src={logo} alt="FosterAI Technologies" className="foster-brand-logo" />
           </Link>
         </div>
         <Link id="toggle_btn" to="#" onClick={handlesidebar}>
@@ -229,7 +238,7 @@ const Header = () => {
               data-bs-toggle="dropdown"
             >
               <div className="user-names">
-                <h5>Rohit Chaudhary</h5>
+                <h5>{admin?.name || admin?.username || "Admin"}</h5>
                 <span>Admin</span>
               </div>
               <span className="user-img">
@@ -237,16 +246,10 @@ const Header = () => {
               </span>
             </Link>
             <div className="dropdown-menu">
-              <Link className="dropdown-item" to="/profile">
-                My Profile
-              </Link>
-              <Link className="dropdown-item" to="/edit-profile">
-                Edit Profile
-              </Link>
               <Link className="dropdown-item" to="/settings">
                 Settings
               </Link>
-              <Link className="dropdown-item" to="/login">
+              <Link className="dropdown-item" to="/login" onClick={handleLogout}>
                 Logout
               </Link>
             </div>
@@ -267,16 +270,10 @@ const Header = () => {
             <i className="fa-solid fa-ellipsis-vertical" />
           </Link>
           <div className="dropdown-menu dropdown-menu-end">
-            <Link className="dropdown-item" to="/profile">
-              My Profile
-            </Link>
-            <Link className="dropdown-item" to="edit-profile.html">
-              Edit Profile
-            </Link>
             <Link className="dropdown-item" to="/settings">
               Settings
             </Link>
-            <Link className="dropdown-item" to="/login">
+            <Link className="dropdown-item" to="/login" onClick={handleLogout}>
               Logout
             </Link>
           </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { Table } from "antd";
+import { Table, Spin } from "antd";
 import Header from '../Header';
 import Sidebar from '../Sidebar';
 import { pdficon4, pdficon2, pdficon, pdficon3, plusicon, refreshicon, searchnormal } from '../imagepath';
@@ -418,13 +418,23 @@ const InternsList = () => {
 
   // Handle loading state
   if (isLoadingTrainee) {
-    return <div>Loading...</div>;
+    return (
+      <div className="loader">
+        <Spin />
+      </div>
+    );
   }
 
   // Handle error state with detailed message
   if (isErrorTrainee) {
     console.error('Error fetching trainee data:', traineeError);
-    return <div>Error loading data</div>;
+    return (
+      <div className="loader">
+        <p className="text-danger mb-0">
+          {traineeError?.message || 'Failed to load intern data.'}
+        </p>
+      </div>
+    );
   }
 
 

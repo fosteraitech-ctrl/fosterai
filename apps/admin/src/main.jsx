@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from 'react-dom/client';
 
 // import { BrowserRouter } from "react-router-dom";
+import "./services/setupAuthFetch.js";
 import Approuter from "./approuter.jsx";
 import AppErrorBoundary from "./components/AppErrorBoundary.jsx";
 

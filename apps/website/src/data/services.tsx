@@ -18,6 +18,7 @@ export interface ServiceItem {
   title: string;
   category: string;
   icon: ReactNode;
+  image?: string;
   shortDesc: string;
   longDesc: string;
   features: string[];
@@ -192,8 +193,6 @@ export const services: ServiceItem[] = [
 ];
 
 export const serviceCategories = Array.from(new Set(services.map((s) => s.category)));
-
-export const getServiceBySlug = (slug: string) => services.find((s) => s.slug === slug);
 
 export interface DigitalServiceItem {
   slug: string;

@@ -131,11 +131,21 @@ const Sidebar = () => {
 
               <li className="menu-title">CMS</li>
               <li><Link className={pathname === "/cms/services" ? "active" : ""} to="/cms/services"><span>IT Services</span></Link></li>
+              <li><Link className={pathname === "/cms/products" ? "active" : ""} to="/cms/products"><span>Enterprise Products</span></Link></li>
+              <li><Link className={pathname === "/cms/digital-services" ? "active" : ""} to="/cms/digital-services"><span>Digital Growth Services</span></Link></li>
               <li><Link className={pathname === "/cms/technologies" ? "active" : ""} to="/cms/technologies"><span>Technology Stack</span></Link></li>
               <li><Link className={pathname === "/cms/reviews" ? "active" : ""} to="/cms/reviews"><span>Reviews</span></Link></li>
               <li><Link className={pathname === "/cms/projects" ? "active" : ""} to="/cms/projects"><span>Case Studies</span></Link></li>
+              <li><Link className={pathname === "/cms/colleges" ? "active" : ""} to="/cms/colleges"><span>College Collaborations</span></Link></li>
               <li><Link className={pathname === "/cms/gallery" ? "active" : ""} to="/cms/gallery"><span>Community Gallery</span></Link></li>
+              <li><Link className={pathname === "/cms/blog" ? "active" : ""} to="/cms/blog"><span>Blog Posts</span></Link></li>
               <li><Link className={pathname === "/cms/stats" ? "active" : ""} to="/cms/stats"><span>Statistics</span></Link></li>
+
+              <li className="menu-title">Page Content</li>
+              <li><Link className={pathname === "/content/home-hero" ? "active" : ""} to="/content/home-hero"><span>Home — Hero</span></Link></li>
+              <li><Link className={pathname === "/content/home-about" ? "active" : ""} to="/content/home-about"><span>Home — About</span></Link></li>
+              <li><Link className={pathname === "/content/site-contact" ? "active" : ""} to="/content/site-contact"><span>Contact Info</span></Link></li>
+              <li><Link className={pathname === "/content/site-footer" ? "active" : ""} to="/content/site-footer"><span>Footer</span></Link></li>
 
               <li className="menu-title">Other</li>
 

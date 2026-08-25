@@ -3,6 +3,7 @@ import multer from "multer";
 import fs from "fs";
 import path from "path";
 import { addCourse, getCourses, deleteCourse, updateCourse, getCourseById } from "../controllers/courseController.js";
+import { requireAdminAuth } from "../middleware/adminAuth.js";
 
 const router = express.Router();
 
@@ -47,6 +48,7 @@ router.get('/courses/:id', getCourseById);
 // Add course (image → courseimages/, pdfs → syllabus/)
 router.post(
     "/add-course",
+    requireAdminAuth,
     (req, res, next) => {
         upload.fields([
             { name: "course_image", maxCount: 1 },
@@ -65,11 +67,12 @@ router.post(
 );
 
 // Delete course by ID
-router.delete("/course/:id", deleteCourse);
+router.delete("/course/:id", requireAdminAuth, deleteCourse);
 
 // (Optional) Update course later
 router.put(
     "/course/:id",
+    requireAdminAuth,
     (req, res, next) => {
         upload.fields([
             { name: "course_image", maxCount: 1 },

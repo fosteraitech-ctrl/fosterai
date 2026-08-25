@@ -14,6 +14,8 @@ import assignmentRoute from './routes/assignmentRoute.js'
 import courseRoute from "./routes/courseRoute.js"
 import courseRecordRoutes from "./routes/courseRecordRoute.js"; // <-- Import Contact Routes
 import cmsRoute from "./routes/cmsRoute.js";
+import siteContentRoute from "./routes/siteContentRoute.js";
+import adminAuthRoute from "./routes/adminAuthRoute.js";
 import { fileURLToPath } from "url";
 
 const app = express();
@@ -78,6 +80,8 @@ app.use("/api", assignmentRoute);
 app.use("/api", courseRoute)
 app.use("/api", courseRecordRoutes); // <-- Use Course Record Routes
 app.use("/api", cmsRoute);
+app.use("/api", siteContentRoute);
+app.use("/api", adminAuthRoute);
 
 // Using error middleware
 app.use(errorMiddleware);

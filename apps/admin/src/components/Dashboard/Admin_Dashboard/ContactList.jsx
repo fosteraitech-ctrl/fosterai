@@ -1,21 +1,59 @@
+import { Table, Spin } from 'antd';
+import { Link } from 'react-router-dom';
+import FeatherIcon from 'feather-icons-react';
+import moment from 'moment';
 import Sidebar from "../../Sidebar";
 import Header from "../../Header";
 import { useQuery } from '@tanstack/react-query';
 import { fetchContacts } from "../../../services/Api";
 
+const columns = [
+    {
+        title: 'Name',
+        dataIndex: 'name',
+        sorter: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+        title: 'Email',
+        dataIndex: 'email',
+    },
+    {
+        title: 'Subject',
+        dataIndex: 'subject',
+    },
+    {
+        title: 'Message',
+        dataIndex: 'message',
+        render: (text) => (
+            <span className="text-truncate d-inline-block" style={{ maxWidth: 320 }} title={text}>
+                {text}
+            </span>
+        ),
+    },
+    {
+        title: 'Received',
+        dataIndex: 'createdAt',
+        render: (date) => (date ? moment(date).format('DD MMM YYYY, h:mm A') : '-'),
+        sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+        defaultSortOrder: 'descend',
+    },
+];
 
 const ContactList = () => {
     const { data: contactData, isLoading: isContactLoading, isError: isContactError, error: contactError } = useQuery({
         queryKey: ['contacts'],
         queryFn: fetchContacts,
-        onSuccess: (data) => {
-            console.log('Contacts successfully fetched in ContactList:', data);
-        },
-        onError: (error) => {
-            console.error('Error fetching contacts:', error.message);
-        },
     });
-    const hasContacts = contactData?.contacts?.length > 0;
+
+    const contacts = contactData?.contacts || [];
+
+    if (isContactLoading) {
+        return (
+            <div className="loader">
+                <Spin />
+            </div>
+        );
+    }
 
     return (
         <>
@@ -23,65 +61,49 @@ const ContactList = () => {
             <Sidebar id="menu-item" id1="menu-items" activeClassName="admin-dashboard" />
             <div className="page-wrapper">
                 <div className="content">
-                    {/* Display contacts list */}
-                    {isContactLoading ? (
-                        <div>Loading contact data...</div>
-                    ) : isContactError ? (
-                        <div>Error: {contactError.message}</div>
-                    ) : hasContacts ? (
+                    {/* Page Header */}
+                    <div className="page-header">
                         <div className="row">
-                            <div className="col-12 col-xl-12">
-                                <div className="card">
-                                    <div className="card-block table-dash">
+                            <div className="col-sm-12">
+                                <ul className="breadcrumb">
+                                    <li className="breadcrumb-item"><Link to="#">Dashboard</Link></li>
+                                    <li className="breadcrumb-item">
+                                        <FeatherIcon icon="chevron-right" />
+                                    </li>
+                                    <li className="breadcrumb-item active">Contacts</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {/* /Page Header */}
+
+                    <div className="row">
+                        <div className="col-sm-12">
+                            <div className="card card-table show-entire">
+                                <div className="card-body">
+                                    {isContactError ? (
+                                        <p className="text-danger mb-0">
+                                            {contactError?.message || 'Failed to load contact messages.'}
+                                        </p>
+                                    ) : (
                                         <div className="table-responsive">
-                                            <table className="table mb-0 border-0 datatable custom-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th>
-                                                            <div className="form-check check-tables">
-                                                                <input
-                                                                    className="form-check-input"
-                                                                    type="checkbox"
-                                                                    defaultValue="something"
-                                                                />
-                                                            </div>
-                                                        </th>
-                                                        <th>Contact Name</th>
-                                                        <th>Email</th>
-                                                        <th>Subject</th>
-                                                        <th>Message</th>
-                                                        <th />
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {contactData.contacts.map((contact) => (
-                                                        <tr key={contact._id}>
-                                                            <td>
-                                                                <div className="form-check check-tables">
-                                                                    <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        defaultValue="something"
-                                                                    />
-                                                                </div>
-                                                            </td>
-                                                            <td>{contact.name}</td>
-                                                            <td>{contact.email}</td>
-                                                            <td>{contact.subject}</td>
-                                                            <td>{contact.message}</td>
-                                                            <td />
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
+                                            <Table
+                                                columns={columns}
+                                                dataSource={contacts}
+                                                rowKey={(record) => record._id}
+                                                pagination={{
+                                                    total: contacts.length,
+                                                    showTotal: (total, range) =>
+                                                        `Showing ${range[0]} to ${range[1]} of ${total} entries`,
+                                                    pageSize: 10,
+                                                }}
+                                            />
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
-                    ) : (
-                        <div>No contacts available.</div>
-                    )}
+                    </div>
                 </div>
             </div>
         </>

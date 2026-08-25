@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { products } from '../../data/products';
+import { useProductsData } from '../../util/useProductsData';
 import { useSeo, buildBreadcrumbJsonLd, buildJsonLdGraph } from '../../util/useSeo';
 import '../home/home-modern.css';
 
 const ProductsPage = () => {
+  const { products } = useProductsData();
+
   useSeo({
     title: 'Enterprise Products | FosterAI Technologies',
     description:
@@ -42,6 +44,13 @@ const ProductsPage = () => {
         <div className="services-grid">
           {products.map((product, index) => (
             <article key={product.slug} className="service-card">
+              <div className="service-card-media">
+                {product.image ? (
+                  <img src={product.image} alt={product.title} loading="lazy" />
+                ) : (
+                  <div className="service-card-media-fallback">{product.icon}</div>
+                )}
+              </div>
               <div className="service-card-top">
                 <span className="service-icon">{product.icon}</span>
                 <span className="service-index">{String(index + 1).padStart(2, '0')}</span>

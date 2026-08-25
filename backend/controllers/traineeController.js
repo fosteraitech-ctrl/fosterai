@@ -194,20 +194,23 @@ export const addTraineeByAdmin = async (req, res) => {
       emailAddress,
       phoneNumber,
       address,
-      educationLevel,
       collageName,
-      coursesInterested,
-      CertificateNumber,
+      projectName,
+      InternsTechnology,
+      FatherName,
+      rollNumber,
+      courseBranch,
+      semesterYear,
       StartDate,
       EndDate,
-      FatherName,
-      InternsTechnology,
-      trainee_linkedin_url,
-      trainee_instagram_url,
+      iolReferenceNumber,
+      iclReferenceNumber,
+      aadharNumber,
+      companyName,
     } = req.body;
 
-    if (!fullName || !dateOfBirth || !gender || !emailAddress || !phoneNumber || !address || !educationLevel || !collageName) {
-      return res.status(400).json({ message: "All fields are required" });
+    if (!fullName || !dateOfBirth || !gender || !emailAddress || !phoneNumber || !address || !collageName) {
+      return res.status(400).json({ message: "All required fields must be filled" });
     }
 
     await validateUploadedImage(req.file);
@@ -220,15 +223,22 @@ export const addTraineeByAdmin = async (req, res) => {
       emailAddress,
       phoneNumber,
       address,
-      educationLevel,
+      educationLevel: [courseBranch, semesterYear].filter(Boolean).join(' - ') || null,
       collageName,
-      coursesInterested: normalizeCoursesInterested(coursesInterested),
+      coursesInterested: normalizeCoursesInterested(InternsTechnology),
       photo: req.file ? req.file.path : null,
-      CertificateNumber,
+      projectName,
       StartDate,
       EndDate,
       FatherName,
       InternsTechnology,
+      rollNumber,
+      courseBranch,
+      semesterYear,
+      iolReferenceNumber,
+      iclReferenceNumber,
+      aadharNumber,
+      companyName,
       password: hashedPassword,
       role: "Intern",
       applicationStatus: "accepted",
@@ -236,8 +246,6 @@ export const addTraineeByAdmin = async (req, res) => {
       approvedAt: new Date(),
       temporaryPassword: plainPassword,
       temporaryPasswordIssuedAt: new Date(),
-      trainee_instagram_url,
-      trainee_linkedin_url,
     });
 
     const sendMail = await sendApprovalMail(emailAddress, fullName, plainPassword);

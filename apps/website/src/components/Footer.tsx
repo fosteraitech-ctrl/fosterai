@@ -1,27 +1,54 @@
-﻿import React from 'react';
-import { FaInstagram, FaLinkedinIn } from 'react-icons/fa';
+﻿import React, { useState } from 'react';
+import { FaInstagram, FaLinkedinIn, FaFacebookF, FaWhatsapp } from 'react-icons/fa';
+import { useSiteContent } from '../util/useSiteContent';
+import InternshipApplicationModal from './InternshipApplicationModal';
 
 const quickLinks = [
   { label: 'Home', href: '/#home' },
   { label: 'About', href: '/#about' },
   { label: 'Team', href: '/#team' },
   { label: 'Talent & Careers', href: '/talent' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/#contact' },
 ];
 
+const footerDefaults = {
+  tagline:
+    'An AI-driven technology partner delivering software, cloud, and enterprise products — with internship and training programs building the next generation of engineers.',
+  copyrightText: '© 2026 FosterAI Technologies. All rights reserved.',
+  linkedinUrl: 'https://www.linkedin.com/company/fosterai-technology/',
+  instagramUrl: 'https://www.instagram.com/fosterai778/',
+  facebookUrl: '',
+};
+
+const contactDefaults = {
+  whatsapp: '919582273806',
+};
+
 const Footer: React.FC = () => {
+  const footer = useSiteContent('site-footer', footerDefaults);
+  const contact = useSiteContent('site-contact', contactDefaults);
+  const [isInternshipModalOpen, setIsInternshipModalOpen] = useState(false);
   return (
     <footer className="site-footer relative mt-16 overflow-hidden border-t border-slate-800 bg-[#0b1220] px-4 pb-6 pt-12 text-slate-300 sm:px-8 lg:px-10">
 
       <div className="mx-auto grid max-w-7xl gap-8 border-b border-slate-700/70 pb-10 md:grid-cols-2 lg:grid-cols-6">
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-2">
           <div className="inline-flex items-center gap-2 text-white">
             <span className="brand-mark">F</span>
             <span className="text-lg font-bold">Foster<span className="text-blue-400">AI</span></span>
           </div>
-          <p className="mt-4 text-sm leading-7 text-slate-400">
-            An AI-driven technology partner delivering software, cloud, and enterprise products — with internship and training programs building the next generation of engineers.
+          <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
+            {footer.tagline}
           </p>
+          <div className="mt-5 flex items-center gap-2">
+            {footer.facebookUrl ? (
+              <a href={footer.facebookUrl} target="_blank" rel="noreferrer" className="social-pill" aria-label="Facebook"><FaFacebookF /></a>
+            ) : null}
+            <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer" className="social-pill" aria-label="WhatsApp"><FaWhatsapp /></a>
+            <a href={footer.linkedinUrl} target="_blank" rel="noreferrer" className="social-pill" aria-label="LinkedIn"><FaLinkedinIn /></a>
+            <a href={footer.instagramUrl} target="_blank" rel="noreferrer" className="social-pill" aria-label="Instagram"><FaInstagram /></a>
+          </div>
         </div>
 
         <div>
@@ -62,25 +89,25 @@ const Footer: React.FC = () => {
             <a href="/talent" className="footer-link block">Internship Programs</a>
             <a href="/talent" className="footer-link block">Corporate Training</a>
             <a href="/talent" className="footer-link block">Campus Training</a>
-          </div>
-        </div>
-
-        <div>
-          <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-200">Connect</h4>
-          <div className="mt-4 flex items-center gap-2">
-            <a href="https://www.linkedin.com/company/fosterai-technology/" target="_blank" rel="noreferrer" className="social-pill" aria-label="LinkedIn"><FaLinkedinIn /></a>
-            <a href="https://www.instagram.com/fosterai778/" target="_blank" rel="noreferrer" className="social-pill" aria-label="Instagram"><FaInstagram /></a>
+            <button
+              type="button"
+              onClick={() => setIsInternshipModalOpen(true)}
+              className="footer-link block text-left text-blue-400 hover:text-blue-300"
+            >
+              Apply for Internship
+            </button>
           </div>
         </div>
       </div>
 
       <div className="mx-auto mt-5 flex max-w-7xl flex-col items-center justify-between gap-3 text-xs text-slate-500 sm:flex-row">
-        <p>© 2026 FosterAI Technologies. All rights reserved.</p>
+        <p>{footer.copyrightText}</p>
         <div className="flex items-center gap-4">
           <a href="#" className="footer-link">Privacy Policy</a>
           <a href="#" className="footer-link">Terms & Conditions</a>
         </div>
       </div>
+      <InternshipApplicationModal isOpen={isInternshipModalOpen} onClose={() => setIsInternshipModalOpen(false)} />
     </footer>
   );
 };

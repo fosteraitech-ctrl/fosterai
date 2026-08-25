@@ -12,6 +12,8 @@ const ServiceDetail = lazy(() => import('./pages/services/ServiceDetail'));
 const ProductsHub = lazy(() => import('./pages/products/ProductsHub'));
 const ProductDetail = lazy(() => import('./pages/products/ProductDetail'));
 const TalentHub = lazy(() => import('./pages/talent/TalentHub'));
+const BlogHub = lazy(() => import('./pages/blog/BlogHub'));
+const BlogDetail = lazy(() => import('./pages/blog/BlogDetail'));
 
 const RouteFallback = () => (
   <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading…</div>
@@ -58,6 +60,8 @@ function App() {
           <Route path="/products" element={<ProductsHub />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/talent" element={<TalentHub />} />
+          <Route path="/blog" element={<BlogHub />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/about" element={<Navigate to="/#about" replace />} />
           <Route path="/courses" element={<Navigate to="/talent" replace />} />
           <Route path="/teams" element={<Navigate to="/#team" replace />} />

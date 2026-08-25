@@ -1,6 +1,34 @@
 import { DataTypes } from "sequelize";
 import { sequelize } from "../config/database.js";
 
+export const Admin = sequelize.define(
+  "Admin",
+  {
+    _id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    username: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
+    },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+  },
+  {
+    tableName: "admins",
+    timestamps: true,
+  }
+);
+
 export const TraineeIntern = sequelize.define(
   "TraineeIntern",
   {
@@ -81,6 +109,38 @@ export const TraineeIntern = sequelize.define(
       allowNull: true,
     },
     InternsTechnology: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    projectName: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    rollNumber: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    courseBranch: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    semesterYear: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    iolReferenceNumber: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    iclReferenceNumber: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    aadharNumber: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    companyName: {
       type: DataTypes.STRING,
       allowNull: true,
     },
@@ -545,6 +605,25 @@ export const CmsItem = sequelize.define(
   }
 );
 
+export const SiteContent = sequelize.define(
+  "SiteContent",
+  {
+    key: {
+      type: DataTypes.STRING,
+      primaryKey: true,
+    },
+    data: {
+      type: DataTypes.JSON,
+      allowNull: false,
+      defaultValue: {},
+    },
+  },
+  {
+    tableName: "site_content",
+    timestamps: true,
+  }
+);
+
 TraineeIntern.hasMany(AssignCourse, { foreignKey: "traineeId", sourceKey: "_id" });
 AssignCourse.belongsTo(TraineeIntern, { foreignKey: "traineeId", targetKey: "_id", as: "trainee" });
 Course.hasMany(AssignCourse, { foreignKey: "courseId", sourceKey: "_id" });
@@ -561,6 +640,7 @@ Assignment.belongsTo(TraineeIntern, { foreignKey: "traineeId", targetKey: "_id",
 Assignment.belongsTo(Course, { foreignKey: "courseId", targetKey: "_id", as: "course" });
 
 export default {
+  Admin,
   TraineeIntern,
   Trainer,
   Course,
@@ -570,4 +650,5 @@ export default {
   CourseRecord,
   Contact,
   CmsItem,
+  SiteContent,
 };

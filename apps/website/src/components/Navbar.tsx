@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { FaArrowRight, FaChevronDown } from 'react-icons/fa';
 import { services } from '../data/services';
 import { products } from '../data/products';
+import InternshipApplicationModal from './InternshipApplicationModal';
+import logoImage from '../assets/logo.png';
 
 const anchorLinks = [
   { id: 'home', label: 'Home', hash: '#home' },
@@ -17,6 +19,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [activeAnchor, setActiveAnchor] = useState('home');
+  const [isInternshipModalOpen, setIsInternshipModalOpen] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === '/';
 
@@ -58,9 +61,8 @@ const Navbar = () => {
       <nav className="site-navbar sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="container mx-auto p-4 sm:px-8 md:px-10 lg:flex lg:items-center lg:justify-between lg:px-8">
           <div className="flex justify-between">
-            <Link to="/" className="flex items-center gap-2 text-xl font-bold text-slate-950" onClick={closeMobileMenu}>
-              <span className="brand-mark">F</span>
-              <span>Foster<span className="text-[#1463ff]">AI</span></span>
+            <Link to="/" className="flex items-center gap-2" onClick={closeMobileMenu}>
+              <img src={logoImage} alt="FosterAI Technologies" className="h-12 w-auto" />
             </Link>
             <button
               className="text-slate-950 lg:hidden"
@@ -182,6 +184,16 @@ const Navbar = () => {
               </Link>
 
               <Link
+                to="/blog"
+                onClick={closeMobileMenu}
+                className={`nav-underline relative px-3 py-3 lg:py-2 text-left text-sm font-medium transition ${
+                  isRouteActive('/blog') ? 'nav-active text-[#0b46c4]' : 'text-slate-700 hover:text-[#0b46c4]'
+                }`}
+              >
+                Blog
+              </Link>
+
+              <Link
                 to={isHome ? '#about' : '/#about'}
                 onClick={closeMobileMenu}
                 className={`nav-underline relative px-3 py-3 lg:py-2 text-left text-sm font-medium transition ${
@@ -201,16 +213,27 @@ const Navbar = () => {
                 Contact
               </Link>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                closeMobileMenu();
+                setIsInternshipModalOpen(true);
+              }}
+              className="ai-btn-secondary mt-3 lg:ml-4 lg:mt-0"
+            >
+              Apply for Internship
+            </button>
             <Link
               to={isHome ? '#contact' : '/#contact'}
               onClick={closeMobileMenu}
-              className="ai-btn-primary mt-4 lg:ml-4 lg:mt-0"
+              className="ai-btn-primary mt-3 lg:ml-3 lg:mt-0"
             >
               Start a Project <FaArrowRight className="ml-2 inline" />
             </Link>
           </div>
         </div>
       </nav>
+      <InternshipApplicationModal isOpen={isInternshipModalOpen} onClose={() => setIsInternshipModalOpen(false)} />
     </>
   );
 };

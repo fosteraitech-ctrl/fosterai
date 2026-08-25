@@ -27,24 +27,58 @@ import {
   FaSchool,
   FaUserGraduate,
   FaWhatsapp,
+  FaExternalLinkAlt,
 } from 'react-icons/fa';
 import { SiDocker, SiMongodb, SiNodedotjs, SiPython, SiReact } from 'react-icons/si';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import InternshipApplicationModal from '../../components/InternshipApplicationModal';
 import { toast } from 'sonner';
-import { products } from '../../data/products';
 import { getImageUrl } from '../../util/imageConfig';
 import apiConfig from '../../util/apiConfig';
 import { useSeo } from '../../util/useSeo';
+import { useSiteContent } from '../../util/useSiteContent';
+import { useProductsData } from '../../util/useProductsData';
+import { useBlogData } from '../../util/useBlogData';
+import { getIcon } from '../../util/iconRegistry';
 import './home-modern.css';
 
+const heroDefaults = {
+  eyebrow: 'AI, cloud, software, and enterprise product engineering',
+  heading: 'AI-Powered Technology Solutions for the Modern Enterprise',
+  subtitle:
+    'From custom software and AI automation to cloud infrastructure and enterprise products like ERP, CRM, and HRMS — FosterAI helps businesses, institutions, and enterprises build technology that scales.',
+  ctaPrimaryLabel: 'Start a Project',
+  ctaSecondaryLabel: 'Explore Our Products',
+};
+
+const aboutDefaults = {
+  heading: 'Engineering Software, AI & Digital Products for Growing Enterprises',
+  description:
+    'FosterAI Technologies is a technology company delivering custom software, AI solutions, cloud infrastructure, and enterprise products for businesses, institutions, and enterprises — and building career-ready technical talent through our internship and training programs.',
+  missionTitle: 'Mission',
+  missionText:
+    'To help businesses and institutions solve real operational problems through practical, production-ready software, AI, and cloud engineering.',
+  visionTitle: 'Vision',
+  visionText:
+    'To build a technology ecosystem — spanning enterprise products, AI solutions, and skilled technical talent — that powers the next generation of digital businesses.',
+};
+
+const contactDefaults = {
+  phone: '+91 9582273806',
+  whatsapp: '919582273806',
+  email: 'fosterai.tech@gmail.com, rohitcrk1@gmail.com',
+  website: 'www.fosterai.in',
+  address: 'Greater Noida, India',
+};
+
 const defaultServices = [
-  { title: 'Web & Product Engineering', icon: <FaLaptopCode />, desc: 'Fast, scalable websites, portals, and SaaS products designed around your business workflows.', tag: 'Digital products', link: '/services/web-development' },
-  { title: 'Mobile App Development', icon: <FaMobileAlt />, desc: 'Reliable cross-platform applications with intuitive experiences and production-ready architecture.', tag: 'iOS & Android', link: '/services/mobile-app-development' },
-  { title: 'AI Automation', icon: <FaRobot />, desc: 'Practical AI assistants, workflow automation, chatbots, and intelligent business integrations.', tag: 'Applied AI', link: '/services/ai-machine-learning' },
-  { title: 'Cloud & DevOps', icon: <FaCloud />, desc: 'Cloud infrastructure, deployment pipelines, monitoring, and performance-focused modernization.', tag: 'AWS & Oracle', link: '/services/cloud-solutions' },
-  { title: 'Data & Analytics', icon: <FaDatabase />, desc: 'Actionable dashboards, reporting systems, and data solutions that improve decision-making.', tag: 'Business intelligence', link: '/services/data-analytics' },
-  { title: 'UI/UX Design', icon: <FaPaintBrush />, desc: 'Research-driven interface design and design systems that reduce friction and build trust.', tag: 'Design & experience', link: '/services/ui-ux-design' },
+  { title: 'Web & Product Engineering', icon: <FaLaptopCode />, desc: 'Fast, scalable websites, portals, and SaaS products designed around your business workflows.', image: undefined as string | undefined, tag: 'Digital products', link: '/services/web-development' },
+  { title: 'Mobile App Development', icon: <FaMobileAlt />, desc: 'Reliable cross-platform applications with intuitive experiences and production-ready architecture.', image: undefined as string | undefined, tag: 'iOS & Android', link: '/services/mobile-app-development' },
+  { title: 'AI Automation', icon: <FaRobot />, desc: 'Practical AI assistants, workflow automation, chatbots, and intelligent business integrations.', image: undefined as string | undefined, tag: 'Applied AI', link: '/services/ai-machine-learning' },
+  { title: 'Cloud & DevOps', icon: <FaCloud />, desc: 'Cloud infrastructure, deployment pipelines, monitoring, and performance-focused modernization.', image: undefined as string | undefined, tag: 'AWS & Oracle', link: '/services/cloud-solutions' },
+  { title: 'Data & Analytics', icon: <FaDatabase />, desc: 'Actionable dashboards, reporting systems, and data solutions that improve decision-making.', image: undefined as string | undefined, tag: 'Business intelligence', link: '/services/data-analytics' },
+  { title: 'UI/UX Design', icon: <FaPaintBrush />, desc: 'Research-driven interface design and design systems that reduce friction and build trust.', image: undefined as string | undefined, tag: 'Design & experience', link: '/services/ui-ux-design' },
 ];
 
 const defaultTechnologies = [
@@ -55,15 +89,6 @@ const defaultTechnologies = [
   { name: 'MongoDB', icon: <SiMongodb /> },
   { name: 'Docker', icon: <SiDocker /> },
 ];
-
-const serviceIconMap: Record<string, ReactNode> = {
-  web: <FaLaptopCode />,
-  mobile: <FaMobileAlt />,
-  ai: <FaRobot />,
-  cloud: <FaCloud />,
-  data: <FaDatabase />,
-  talent: <FaBriefcase />,
-};
 
 const technologyIconMap: Record<string, ReactNode> = {
   react: <SiReact />,
@@ -170,9 +195,7 @@ const industries = [
   { label: 'Startups', icon: <FaRocket />, link: '/services/custom-software-development' },
 ];
 
-const homepageProducts = products.filter((p) =>
-  ['school-erp', 'hospital-management-system', 'construction-erp', 'crm', 'hrms', 'ai-chatbot-platform'].includes(p.slug)
-);
+const HOMEPAGE_PRODUCT_SLUGS = ['school-erp', 'hospital-management-system', 'construction-erp', 'crm', 'hrms', 'ai-chatbot-platform'];
 
 const businessInterests = ['Software Development', 'Enterprise Products (ERP/CRM/HRMS)', 'Cloud & DevOps', 'AI Solutions', 'IT Staffing', 'Digital Marketing', 'Other'];
 const studentInterests = ['Internship Program', 'Training Program', 'Campus Collaboration', 'Career Guidance'];
@@ -212,8 +235,21 @@ const Home = () => {
   const [cmsStats, setCmsStats] = useState<any[]>([]);
   const [cmsServices, setCmsServices] = useState<any[]>([]);
   const [cmsTechnologies, setCmsTechnologies] = useState<any[]>([]);
+  const [caseStudies, setCaseStudies] = useState<any[]>([]);
+  const [colleges, setColleges] = useState<any[]>([]);
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isInternshipModalOpen, setIsInternshipModalOpen] = useState(false);
+  const hero = useSiteContent('home-hero', heroDefaults);
+  const about = useSiteContent('home-about', aboutDefaults);
+  const contact = useSiteContent('site-contact', contactDefaults);
+  const { products } = useProductsData();
+  const homepageProducts = useMemo(
+    () => products.filter((p) => HOMEPAGE_PRODUCT_SLUGS.includes(p.slug)),
+    [products]
+  );
+  const { posts: blogPosts } = useBlogData();
+  const latestBlogPosts = useMemo(() => blogPosts.slice(0, 3), [blogPosts]);
 
   useSeo({
     title: 'FosterAI Technologies | AI, Software & Enterprise Solutions',
@@ -225,12 +261,13 @@ const Home = () => {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [statsRes, teamRes, projectsRes, servicesRes, technologiesRes] = await Promise.allSettled([
+        const [statsRes, teamRes, projectsRes, servicesRes, technologiesRes, collegesRes] = await Promise.allSettled([
           fetch(`${apiConfig.apiBaseUrl}/cms/stats`),
           fetch(`${apiConfig.apiBaseUrl}/trainers`),
           fetch(`${apiConfig.apiBaseUrl}/cms/projects`),
           fetch(`${apiConfig.apiBaseUrl}/cms/services`),
           fetch(`${apiConfig.apiBaseUrl}/cms/technologies`),
+          fetch(`${apiConfig.apiBaseUrl}/cms/colleges`),
         ]);
         if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
           const data = await statsRes.value.json();
@@ -241,7 +278,8 @@ const Home = () => {
           setTeamMembers(data.trainers || []);
         }
         if (projectsRes.status === 'fulfilled' && projectsRes.value.ok) {
-          await projectsRes.value.json();
+          const data = await projectsRes.value.json();
+          setCaseStudies(data.items || []);
         }
         if (servicesRes.status === 'fulfilled' && servicesRes.value.ok) {
           const data = await servicesRes.value.json();
@@ -250,6 +288,10 @@ const Home = () => {
         if (technologiesRes.status === 'fulfilled' && technologiesRes.value.ok) {
           const data = await technologiesRes.value.json();
           setCmsTechnologies(data.items || []);
+        }
+        if (collegesRes.status === 'fulfilled' && collegesRes.value.ok) {
+          const data = await collegesRes.value.json();
+          setColleges(data.items || []);
         }
       } catch (error) {
         console.error('Home data load failed:', error);
@@ -273,8 +315,9 @@ const Home = () => {
       title: item.title || 'Technology Service',
       tag: item.subtitle || 'IT service',
       desc: item.description || 'Service details coming soon.',
-      icon: serviceIconMap[String(item.category || '').toLowerCase()] || <FaCode />,
-      link: '/services',
+      icon: getIcon(item?.meta?.iconKey),
+      image: item.image ? getImageUrl(item.image) : undefined,
+      link: item.link ? `/services/${item.link}` : '/services',
     }));
     return mapped.length ? mapped : defaultServices;
   }, [cmsServices]);
@@ -421,20 +464,19 @@ const Home = () => {
           <div className="hero-layout grid items-center gap-10 lg:grid-cols-[1.03fr_0.97fr]">
             <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="hero-copy">
               <p className="hero-eyebrow">
-                AI, cloud, software, and enterprise product engineering
+                {hero.eyebrow}
               </p>
               <h1 className="hero-title mt-5">
-                AI-Powered Technology Solutions for the Modern Enterprise
+                {hero.heading}
               </h1>
               <p className="hero-subtitle mt-6">
-                From custom software and AI automation to cloud infrastructure and enterprise products like ERP,
-                CRM, and HRMS — FosterAI helps businesses, institutions, and enterprises build technology that scales.
+                {hero.subtitle}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#contact" className="ai-btn-primary">
-                  Start a Project <FaArrowRight className="ml-2 inline" />
+                  {hero.ctaPrimaryLabel} <FaArrowRight className="ml-2 inline" />
                 </a>
-                <Link to="/products" className="ai-btn-secondary">Explore Our Products</Link>
+                <Link to="/products" className="ai-btn-secondary">{hero.ctaSecondaryLabel}</Link>
               </div>
               <div className="hero-stats mt-9">
                 {heroStats.map((item) => (
@@ -570,6 +612,13 @@ const Home = () => {
           <div className="services-grid">
             {displayedServices.map((service, index) => (
               <motion.article key={service.title} variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="service-card">
+                <div className="service-card-media">
+                  {service.image ? (
+                    <img src={service.image} alt={service.title} loading="lazy" />
+                  ) : (
+                    <div className="service-card-media-fallback">{service.icon}</div>
+                  )}
+                </div>
                 <div className="service-card-top">
                   <span className="service-icon">{service.icon}</span>
                   <span className="service-index">{String(index + 1).padStart(2, '0')}</span>
@@ -604,6 +653,13 @@ const Home = () => {
           <div className="services-grid">
             {homepageProducts.map((product, index) => (
               <motion.article key={product.slug} variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="service-card">
+                <div className="service-card-media">
+                  {product.image ? (
+                    <img src={product.image} alt={product.title} loading="lazy" />
+                  ) : (
+                    <div className="service-card-media-fallback">{product.icon}</div>
+                  )}
+                </div>
                 <div className="service-card-top">
                   <span className="service-icon">{product.icon}</span>
                   <span className="service-index">{String(index + 1).padStart(2, '0')}</span>
@@ -650,16 +706,14 @@ const Home = () => {
           <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="section-kicker">About FosterAI</p>
-              <h2 className="section-title mt-3">Engineering Software, AI & Digital Products for Growing Enterprises</h2>
+              <h2 className="section-title mt-3">{about.heading}</h2>
             </div>
           </motion.div>
           <motion.div variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="about-panel p-6 sm:p-8">
             <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
               <div>
                 <p className="section-subtitle max-w-3xl">
-                  FosterAI Technologies is a technology company delivering custom software, AI solutions, cloud
-                  infrastructure, and enterprise products for businesses, institutions, and enterprises — and
-                  building career-ready technical talent through our internship and training programs.
+                  {about.description}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {['Enterprise-Grade Delivery', 'AI-First Engineering', 'Owned Product IP', 'Dedicated Technical Teams'].map((item) => (
@@ -668,12 +722,12 @@ const Home = () => {
                 </div>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <article className="ai-glass ai-hover p-5">
-                    <p className="mb-2 inline-flex items-center gap-2 text-cyan-300"><FaLightbulb /> Mission</p>
-                    <p className="text-sm leading-7 text-slate-300">To help businesses and institutions solve real operational problems through practical, production-ready software, AI, and cloud engineering.</p>
+                    <p className="mb-2 inline-flex items-center gap-2 text-cyan-300"><FaLightbulb /> {about.missionTitle}</p>
+                    <p className="text-sm leading-7 text-slate-300">{about.missionText}</p>
                   </article>
                   <article className="ai-glass ai-hover p-5">
-                    <p className="mb-2 inline-flex items-center gap-2 text-cyan-300"><FaBrain /> Vision</p>
-                    <p className="text-sm leading-7 text-slate-300">To build a technology ecosystem — spanning enterprise products, AI solutions, and skilled technical talent — that powers the next generation of digital businesses.</p>
+                    <p className="mb-2 inline-flex items-center gap-2 text-cyan-300"><FaBrain /> {about.visionTitle}</p>
+                    <p className="text-sm leading-7 text-slate-300">{about.visionText}</p>
                   </article>
                 </div>
               </div>
@@ -710,6 +764,76 @@ const Home = () => {
             ))}
           </div>
         </section>
+
+        {caseStudies.length > 0 && (
+          <section id="case-studies" className="section-anchor mx-auto max-w-7xl">
+            <p className="section-kicker">Proof of Work</p>
+            <h2 className="section-title mt-3">Case Studies From Real Deliveries</h2>
+            <p className="section-subtitle mt-3 max-w-3xl">
+              A look at projects our team has shipped — the problems, the stack, and the outcome.
+            </p>
+            <div className="services-grid mt-8">
+              {caseStudies.map((project: any) => (
+                <article key={project._id} className="service-card">
+                  {project.image ? (
+                    <img
+                      src={getImageUrl(project.image)}
+                      alt={project.title}
+                      loading="lazy"
+                      className="mb-4 h-40 w-full rounded-xl object-cover"
+                    />
+                  ) : null}
+                  {project.category ? <span className="service-tag">{project.category}</span> : null}
+                  <h3>{project.title}</h3>
+                  {project.subtitle ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {String(project.subtitle).split(',').filter(Boolean).map((tech: string) => (
+                        <span key={tech} className="vertical-chip">{tech.trim()}</span>
+                      ))}
+                    </div>
+                  ) : null}
+                  {project.description ? <p className="mt-3">{project.description}</p> : null}
+                  {project.link ? (
+                    <a href={project.link} target="_blank" rel="noreferrer">
+                      {project?.meta?.cta || 'View Project'} <FaExternalLinkAlt />
+                    </a>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {latestBlogPosts.length > 0 && (
+          <section id="blog" className="section-anchor mx-auto max-w-7xl">
+            <div className="services-intro">
+              <div>
+                <p className="section-kicker">From the Blog</p>
+                <h2 className="section-title mt-3">Insights from our engineering and delivery teams</h2>
+              </div>
+              <Link to="/blog" className="ai-btn-secondary">View All Posts</Link>
+            </div>
+            <div className="services-grid mt-8">
+              {latestBlogPosts.map((post) => (
+                <article key={post.slug} className="service-card">
+                  <div className="service-card-media">
+                    {post.image ? (
+                      <img src={post.image} alt={post.title} loading="lazy" />
+                    ) : (
+                      <div className="service-card-media-fallback"><FaCode /></div>
+                    )}
+                  </div>
+                  <span className="service-tag">{post.category}</span>
+                  <h3>{post.title}</h3>
+                  <p>{post.excerpt}</p>
+                  <Link to={`/blog/${post.slug}`}>
+                    Read more <FaArrowRight />
+                  </Link>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section id="team" className="section-anchor section-divider mx-auto max-w-7xl">
           <div className="team-showcase-shell">
@@ -819,12 +943,38 @@ const Home = () => {
               </div>
             </div>
             <div className="flex flex-col items-start gap-3 lg:items-end">
-              <Link to="/talent" className="ai-btn-primary">
-                Explore Talent Solutions <FaArrowRight className="ml-2 inline" />
+              <button type="button" onClick={() => setIsInternshipModalOpen(true)} className="ai-btn-primary">
+                Apply for Internship <FaArrowRight className="ml-2 inline" />
+              </button>
+              <Link to="/talent" className="ai-btn-secondary">
+                Explore Talent Solutions
               </Link>
             </div>
           </motion.div>
         </section>
+
+        {colleges.length > 0 && (
+          <section className="section-anchor mx-auto max-w-7xl">
+            <p className="section-kicker">Campus Partnerships</p>
+            <h2 className="section-title mt-3">College Collaborations</h2>
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {colleges.map((college: any) => (
+                <div key={college._id} className="ai-glass ai-hover flex flex-col items-center gap-3 p-5 text-center">
+                  {college.image ? (
+                    <img
+                      src={getImageUrl(college.image)}
+                      alt={college.title}
+                      loading="lazy"
+                      className="h-12 w-full object-contain"
+                    />
+                  ) : null}
+                  <p className="text-sm font-semibold text-slate-900">{college.title}</p>
+                  {college.subtitle ? <p className="text-xs text-slate-500">{college.subtitle}</p> : null}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="section-anchor section-divider mx-auto max-w-7xl">
           <motion.article variants={reveal} initial="hidden" whileInView="show" viewport={{ once: true }} className="ai-cta p-8 sm:p-12">
@@ -847,10 +997,10 @@ const Home = () => {
                 enterprise products, or a student looking for an internship — our team is ready to help.
               </p>
               <div className="mt-6 grid gap-3">
-                <div className="contact-info-card"><FaPhoneAlt className="text-cyan-300" /> <span>+91 9582273806</span></div>
-                <div className="contact-info-card"><FaEnvelope className="text-cyan-300" /> <span>fosterai.tech@gmail.com, rohitcrk1@gmail.com</span></div>
-                <div className="contact-info-card"><FaGlobe className="text-cyan-300" /> <span>www.fosterai.in</span></div>
-                <div className="contact-info-card"><FaMapMarkerAlt className="text-cyan-300" /> <span>Greater Noida, India</span></div>
+                <div className="contact-info-card"><FaPhoneAlt className="text-cyan-300" /> <span>{contact.phone}</span></div>
+                <div className="contact-info-card"><FaEnvelope className="text-cyan-300" /> <span>{contact.email}</span></div>
+                <div className="contact-info-card"><FaGlobe className="text-cyan-300" /> <span>{contact.website}</span></div>
+                <div className="contact-info-card"><FaMapMarkerAlt className="text-cyan-300" /> <span>{contact.address}</span></div>
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 {['Solution Planning', 'Modern Engineering', 'Quality Reviews', 'Deployment Support'].map((item) => (
@@ -907,9 +1057,10 @@ const Home = () => {
         </section>
       </main>
 
-      <a href="https://wa.me/919582273806" target="_blank" rel="noreferrer" className="fixed bottom-6 right-6 z-40 inline-flex items-center rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg">
+      <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer" className="fixed bottom-6 right-6 z-40 inline-flex items-center rounded-full bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg">
         <FaWhatsapp className="mr-2" /> WhatsApp
       </a>
+      <InternshipApplicationModal isOpen={isInternshipModalOpen} onClose={() => setIsInternshipModalOpen(false)} />
       <Footer />
     </div>
   );

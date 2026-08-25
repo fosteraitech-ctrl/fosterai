@@ -3,13 +3,14 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { FaArrowRight, FaCheckCircle } from 'react-icons/fa';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { getProductBySlug, products } from '../../data/products';
+import { useProductsData } from '../../util/useProductsData';
 import { useSeo, buildBreadcrumbJsonLd, buildJsonLdGraph } from '../../util/useSeo';
 import '../home/home-modern.css';
 
 const ProductDetailPage = () => {
   const { slug } = useParams();
-  const product = getProductBySlug(slug || '');
+  const { products, loading } = useProductsData();
+  const product = products.find((item) => item.slug === slug);
 
   useSeo({
     title: product ? `${product.title} | FosterAI Technologies` : 'FosterAI Technologies',
@@ -40,6 +41,7 @@ const ProductDetailPage = () => {
   }, [product]);
 
   if (!product) {
+    if (loading) return null;
     return <Navigate to="/products" replace />;
   }
 

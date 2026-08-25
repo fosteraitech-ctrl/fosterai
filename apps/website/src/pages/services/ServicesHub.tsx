@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { serviceCategories, services, digitalServices } from '../../data/services';
+import { useServicesData } from '../../util/useServicesData';
 import { useSeo, buildBreadcrumbJsonLd, buildJsonLdGraph } from '../../util/useSeo';
 import '../home/home-modern.css';
 
@@ -12,6 +12,8 @@ const categoryAnchors: Record<string, string> = {
 };
 
 const ServicesHub = () => {
+  const { services, serviceCategories, digitalServices } = useServicesData();
+
   useSeo({
     title: 'Technology Services | FosterAI Technologies',
     description:
@@ -51,6 +53,13 @@ const ServicesHub = () => {
                 .filter((service) => service.category === category)
                 .map((service, index) => (
                   <article key={service.slug} className="service-card">
+                    <div className="service-card-media">
+                      {service.image ? (
+                        <img src={service.image} alt={service.title} loading="lazy" />
+                      ) : (
+                        <div className="service-card-media-fallback">{service.icon}</div>
+                      )}
+                    </div>
                     <div className="service-card-top">
                       <span className="service-icon">{service.icon}</span>
                       <span className="service-index">{String(index + 1).padStart(2, '0')}</span>

@@ -770,6 +770,10 @@ textarea.form-control {
   font-weight: 500;
   margin-left: 10px;
 }
+.logo .foster-brand-logo {
+  height: 48px;
+  width: auto;
+}
 .logo .foster-brand-badge {
   display: inline-flex;
   align-items: center;
@@ -11211,6 +11215,13 @@ tr.ant-table-row.ant-table-row-level-0.ant-table-row-selected,
 .upload-images.upload-sizee {
   padding-left: 75px;
   padding-top: 27px;
+}
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
 }
 .toggle-password {
   position: absolute;

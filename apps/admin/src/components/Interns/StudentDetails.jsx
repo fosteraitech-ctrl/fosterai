@@ -4,9 +4,10 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import { CircularProgress } from '@mui/material';
-import { Progress } from 'antd';
 import Header from "../Header";
 import Sidebar from "../Sidebar";
+import { Link as RouterLink } from "react-router-dom";
+import FeatherIcon from "feather-icons-react";
 import { toast } from 'sonner';
 import {
     Card,
@@ -147,7 +148,19 @@ const StudentDetails = () => {
             <Sidebar />
             <div className="page-wrapper">
                 <div className="content">
-                    <Title level={2}>Trainee Dashboard</Title>
+                    <div className="page-header">
+                        <div className="row">
+                            <div className="col-sm-12">
+                                <ul className="breadcrumb">
+                                    <li className="breadcrumb-item"><RouterLink to="/internslist">Interns</RouterLink></li>
+                                    <li className="breadcrumb-item">
+                                        <FeatherIcon icon="chevron-right" />
+                                    </li>
+                                    <li className="breadcrumb-item active">Intern Details</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                     <Row gutter={[24, 24]} >
                         {/* Profile Card */}
                         <Col xs={24} md={8}>
@@ -166,10 +179,6 @@ const StudentDetails = () => {
                                         <HomeOutlined /> {data.trainee.address}
                                     </Text>
                                 </Space>
-                                <Progress percent={11} status="active" />
-                                <Progress percent={11} status="active" />
-                                <Progress percent={11} status="active" />
-                                <Progress percent={11} status="active" />
                             </Card>
                         </Col>
 

@@ -131,7 +131,11 @@ const StaffList = () => {
   }
 
   if (error) {
-    return <div>Error: {error.message}</div>;
+    return (
+      <div className="loader">
+        <p className="text-danger mb-0">{error.message || 'Failed to load team members.'}</p>
+      </div>
+    );
   }
 
   return (

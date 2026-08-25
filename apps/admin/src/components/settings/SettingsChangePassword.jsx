@@ -1,10 +1,46 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Sidebar from '../Sidebar'
 import Header from '../Header'
 import { Link } from 'react-router-dom'
 import FeatherIcon from 'feather-icons-react'
+import { useMutation } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import config from '../../services/apiConfig'
+
+const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 const SettingsChangePassword = () => {
+  const [form, setForm] = useState(emptyForm)
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      if (form.newPassword !== form.confirmPassword) {
+        throw new Error('New password and confirm password do not match');
+      }
+      const res = await fetch(`${config.apiBaseUrl}/admin/change-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: form.currentPassword,
+          newPassword: form.newPassword,
+        }),
+      });
+      const result = await res.json();
+      if (!res.ok) throw new Error(result?.message || 'Failed to change password');
+      return result;
+    },
+    onSuccess: () => {
+      toast.success('Password changed successfully');
+      setForm(emptyForm);
+    },
+    onError: (error) => toast.error(error.message || 'Failed to change password'),
+  });
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    mutation.mutate();
+  };
+
   return (
     <div>
         <Header/>
@@ -18,7 +54,7 @@ const SettingsChangePassword = () => {
         <div className="col-sm-12">
           <ul className="breadcrumb">
             <li className="breadcrumb-item">
-              <Link to="index.html">Dashboard </Link>
+              <Link to="/">Dashboard </Link>
             </li>
             <li className="breadcrumb-item">
               <i className="feather-chevron-right">
@@ -86,18 +122,20 @@ const SettingsChangePassword = () => {
       <div className="col-lg-8">
         <div className="card">
           <div className="card-body">
-            <form>
+            <form onSubmit={onSubmit}>
               <div className="row">
                 <h4 className="page-title">Change Password</h4>
                 <div className="col-12 col-md-6 col-xl-12">
                   <div className="form-group local-forms">
                     <label>
-                      Old password <span className="login-danger">*</span>
+                      Current password <span className="login-danger">*</span>
                     </label>
                     <input
                       className="form-control"
-                      type="text"
-                      placeholder=""
+                      type="password"
+                      value={form.currentPassword}
+                      onChange={(e) => setForm((s) => ({ ...s, currentPassword: e.target.value }))}
+                      required
                     />
                   </div>
                 </div>
@@ -108,8 +146,11 @@ const SettingsChangePassword = () => {
                     </label>
                     <input
                       className="form-control"
-                      type="text"
-                      placeholder=""
+                      type="password"
+                      minLength={8}
+                      value={form.newPassword}
+                      onChange={(e) => setForm((s) => ({ ...s, newPassword: e.target.value }))}
+                      required
                     />
                   </div>
                 </div>
@@ -120,8 +161,11 @@ const SettingsChangePassword = () => {
                     </label>
                     <input
                       className="form-control"
-                      type="text"
-                      placeholder=""
+                      type="password"
+                      minLength={8}
+                      value={form.confirmPassword}
+                      onChange={(e) => setForm((s) => ({ ...s, confirmPassword: e.target.value }))}
+                      required
                     />
                   </div>
                 </div>
@@ -130,8 +174,9 @@ const SettingsChangePassword = () => {
                     <button
                       type="submit"
                       className="btn btn-primary submit-form me-2"
+                      disabled={mutation.isPending}
                     >
-                      Submit
+                      {mutation.isPending ? 'Saving...' : 'Submit'}
                     </button>
                   </div>
                 </div>
@@ -143,244 +188,9 @@ const SettingsChangePassword = () => {
     </div>
   </div>
   {/* /Page Content */}
-  <div className="notification-box">
-    <div className="msg-sidebar notifications msg-noti">
-      <div className="topnav-dropdown-header">
-        <span>Messages</span>
-      </div>
-      <div className="drop-scroll msg-list-scroll" id="msg_list">
-        <ul className="list-box">
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">R</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Richard Miles </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item new-message">
-                <div className="list-left">
-                  <span className="avatar">J</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">John Doe</span>
-                  <span className="message-time">1 Aug</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">T</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Tarah Shropshire </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">M</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Mike Litorus</span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">C</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Catherine Manseau </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">D</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Domenic Houston </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">B</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Buster Wigton </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">R</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Rolland Webber </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">C</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author"> Claire Mapes </span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">M</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Melita Faucher</span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">J</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Jeffery Lalor</span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">L</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Loren Gatlin</span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-          <li>
-            <Link to="chat.html">
-              <div className="list-item">
-                <div className="list-left">
-                  <span className="avatar">T</span>
-                </div>
-                <div className="list-body">
-                  <span className="message-author">Tarah Shropshire</span>
-                  <span className="message-time">12:28 AM</span>
-                  <div className="clearfix" />
-                  <span className="message-content">
-                    Lorem ipsum dolor sit amet, consectetur adipiscing
-                  </span>
-                </div>
-              </div>
-            </Link>
-          </li>
-        </ul>
-      </div>
-      <div className="topnav-dropdown-footer">
-        <Link to="chat.html">See all messages</Link>
-      </div>
-    </div>
-  </div>
 </div>
 
-      
+
     </div>
   )
 }

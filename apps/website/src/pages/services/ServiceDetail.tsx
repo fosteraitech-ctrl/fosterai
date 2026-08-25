@@ -3,13 +3,14 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { FaArrowRight, FaCheckCircle } from 'react-icons/fa';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
-import { getServiceBySlug, services } from '../../data/services';
+import { useServicesData } from '../../util/useServicesData';
 import { useSeo, buildBreadcrumbJsonLd, buildJsonLdGraph, SITE_URL } from '../../util/useSeo';
 import '../home/home-modern.css';
 
 const ServiceDetailPage = () => {
   const { slug } = useParams();
-  const service = getServiceBySlug(slug || '');
+  const { services, loading } = useServicesData();
+  const service = services.find((item) => item.slug === slug);
 
   useSeo({
     title: service ? `${service.title} | FosterAI Technologies` : 'FosterAI Technologies',
@@ -41,6 +42,7 @@ const ServiceDetailPage = () => {
   }, [service]);
 
   if (!service) {
+    if (loading) return null;
     return <Navigate to="/services" replace />;
   }
 

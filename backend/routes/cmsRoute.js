@@ -9,6 +9,7 @@ import {
   getCmsItemsByType,
   updateCmsItem,
 } from '../controllers/cmsController.js';
+import { requireAdminAuth } from '../middleware/adminAuth.js';
 
 const router = express.Router();
 
@@ -26,8 +27,8 @@ const upload = multer({ storage });
 
 router.get('/cms', getAllCmsItems);
 router.get('/cms/:type', getCmsItemsByType);
-router.post('/cms', upload.single('image'), createCmsItem);
-router.put('/cms/:id', upload.single('image'), updateCmsItem);
-router.delete('/cms/:id', deleteCmsItem);
+router.post('/cms', requireAdminAuth, upload.single('image'), createCmsItem);
+router.put('/cms/:id', requireAdminAuth, upload.single('image'), updateCmsItem);
+router.delete('/cms/:id', requireAdminAuth, deleteCmsItem);
 
 export default router;

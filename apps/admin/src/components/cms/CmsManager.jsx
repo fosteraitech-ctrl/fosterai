@@ -9,15 +9,59 @@ import Sidebar from '../Sidebar';
 import config from '../../services/apiConfig';
 
 const configMap = {
-  services: { heading: 'IT Services', title: 'Service Name', subtitle: 'Short Tagline', category: 'Icon Key (web, mobile, ai, cloud, data, talent)' },
+  services: { heading: 'IT Services', title: 'Service Name', subtitle: 'Short Tagline (used on homepage cards)', category: 'Category (e.g. Software Engineering, AI & Data, Cloud & Infrastructure, Consulting & Staffing)' },
+  products: { heading: 'Enterprise Products', title: 'Product Name', subtitle: 'Tagline', category: 'Industry (e.g. Education, Healthcare, Construction, Business Operations, AI & Automation)' },
+  'digital-services': { heading: 'Digital Growth Services', title: 'Service Name', subtitle: '', category: '' },
   technologies: { heading: 'Technology Stack', title: 'Technology Name', subtitle: 'Short Label', category: 'Icon Key (react, node, python, aws, mongodb, docker)' },
   reviews: { heading: 'Reviews', title: 'Student Name', subtitle: 'College Name', category: 'Internship Domain' },
   projects: { heading: 'Case Studies', title: 'Project Title', subtitle: 'Technologies Used (comma separated)', category: 'Solution Category (AI/ML, MERN Stack, Cloud, Data Analytics)' },
   colleges: { heading: 'College Collaborations', title: 'College Name', subtitle: 'Logo Label', category: '' },
   stats: { heading: 'Statistics', title: 'Metric Label', subtitle: 'Counter Value (e.g. 1500+)', category: '' },
   gallery: { heading: 'Internship Community Gallery', title: 'Event/Batch Title', subtitle: 'Batch/Program Label', category: 'Gallery Category' },
+  blog: { heading: 'Blog Posts', title: 'Blog Title', subtitle: 'Author Name', category: 'Tag / Category' },
 };
 const REVIEW_DOMAINS = ['AI/ML', 'Data Analytics', 'MERN Stack', 'AWS DevOps'];
+const ICON_OPTIONS = [
+  { value: 'laptop-code', label: 'Laptop / Code (Software, Web)' },
+  { value: 'mobile', label: 'Mobile (Apps)' },
+  { value: 'paint-brush', label: 'Paint Brush (Design)' },
+  { value: 'plug', label: 'Plug (API / Integration)' },
+  { value: 'brain', label: 'Brain (AI)' },
+  { value: 'chart-line', label: 'Chart Line (Data / Analytics / SEO)' },
+  { value: 'cloud', label: 'Cloud' },
+  { value: 'server', label: 'Server (DevOps / Infra)' },
+  { value: 'users-cog', label: 'Users Cog (Staffing / HRMS)' },
+  { value: 'headset', label: 'Headset (Support / Marketing)' },
+  { value: 'lightbulb', label: 'Lightbulb (Consulting)' },
+  { value: 'school', label: 'School (Education)' },
+  { value: 'hospital', label: 'Hospital (Healthcare)' },
+  { value: 'hard-hat', label: 'Hard Hat (Construction)' },
+  { value: 'ticket', label: 'Ticket' },
+  { value: 'file-contract', label: 'File Contract (SLA)' },
+  { value: 'address-book', label: 'Address Book (CRM)' },
+  { value: 'robot', label: 'Robot (AI / Automation)' },
+  { value: 'briefcase', label: 'Briefcase (Business)' },
+  { value: 'code', label: 'Code (Generic)' },
+];
+
+const emptyForm = {
+  title: '',
+  subtitle: '',
+  description: '',
+  link: '',
+  category: '',
+  sortOrder: 0,
+  image: null,
+  batch: '',
+  interns: '',
+  cta: 'Case Study',
+  slug: '',
+  iconKey: '',
+  longDesc: '',
+  features: '',
+  idealFor: '',
+  content: '',
+};
 
 const CmsManager = () => {
   const { type = 'reviews' } = useParams();
@@ -27,20 +71,14 @@ const CmsManager = () => {
   const isColleges = type === 'colleges';
   const isStats = type === 'stats';
   const isGallery = type === 'gallery';
+  const isServices = type === 'services';
+  const isProducts = type === 'products';
+  const isDigitalServices = type === 'digital-services';
+  const isBlog = type === 'blog';
+  const hasSlugAndDetail = isServices || isProducts;
   const queryClient = useQueryClient();
   const [editingId, setEditingId] = useState(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    subtitle: '',
-    description: '',
-    link: '',
-    category: '',
-    sortOrder: 0,
-    image: null,
-    batch: '',
-    interns: '',
-    cta: 'Case Study',
-  });
+  const [formData, setFormData] = useState(emptyForm);
 
   const { data, isLoading } = useQuery({
     queryKey: ['cms', type],
@@ -51,6 +89,46 @@ const CmsManager = () => {
     },
   });
 
+  const buildPayload = () => {
+    const payload = new FormData();
+    payload.append('type', type);
+    payload.append('title', formData.title);
+    payload.append('subtitle', formData.subtitle);
+    payload.append('description', formData.description);
+    if (!isColleges && !isStats) {
+      payload.append('category', formData.category);
+    }
+    payload.append('sortOrder', String(formData.sortOrder || 0));
+    if (isProjects) {
+      payload.append('link', formData.link);
+      payload.append('meta', JSON.stringify({
+        batch: formData.batch,
+        interns: formData.interns,
+        cta: formData.cta || 'Case Study',
+      }));
+    } else if (isGallery) {
+      payload.append('meta', JSON.stringify({ batch: formData.subtitle }));
+    } else if (hasSlugAndDetail) {
+      payload.append('link', formData.slug.trim());
+      const featureList = formData.features
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const meta = { iconKey: formData.iconKey, longDesc: formData.longDesc, features: featureList };
+      if (isProducts) meta.idealFor = formData.idealFor;
+      payload.append('meta', JSON.stringify(meta));
+    } else if (isDigitalServices) {
+      payload.append('meta', JSON.stringify({ iconKey: formData.iconKey }));
+    } else if (isBlog) {
+      payload.append('link', formData.slug.trim());
+      payload.append('meta', JSON.stringify({ content: formData.content }));
+    } else if (!isReviews && !isColleges && !isStats) {
+      payload.append('meta', '{}');
+    }
+    if (formData.image) payload.append('image', formData.image);
+    return payload;
+  };
+
   const createMutation = useMutation({
     mutationFn: async () => {
       if (isReviews) {
@@ -59,31 +137,10 @@ const CmsManager = () => {
           throw new Error('Review message must be 70 words or fewer');
         }
       }
-      const payload = new FormData();
-      payload.append('type', type);
-      payload.append('title', formData.title);
-      payload.append('subtitle', formData.subtitle);
-      payload.append('description', formData.description);
-      if (!isColleges && !isStats) {
-        payload.append('category', formData.category);
+      if ((hasSlugAndDetail || isBlog) && !formData.slug.trim()) {
+        throw new Error('Slug is required (used for the page URL)');
       }
-      payload.append('sortOrder', String(formData.sortOrder || 0));
-      if (isProjects) {
-        payload.append('link', formData.link);
-        payload.append('meta', JSON.stringify({
-          batch: formData.batch,
-          interns: formData.interns,
-          cta: formData.cta || 'Case Study',
-        }));
-      } else if (isGallery) {
-        payload.append('meta', JSON.stringify({
-          batch: formData.subtitle,
-        }));
-      } else if (!isReviews && !isColleges && !isStats) {
-        payload.append('meta', '{}');
-      }
-      if (formData.image) payload.append('image', formData.image);
-      const res = await fetch(`${config.apiBaseUrl}/cms`, { method: 'POST', body: payload });
+      const res = await fetch(`${config.apiBaseUrl}/cms`, { method: 'POST', body: buildPayload() });
       const result = await res.json();
       if (!res.ok) throw new Error(result?.message || 'Failed to create item');
       return result;
@@ -91,18 +148,7 @@ const CmsManager = () => {
     onSuccess: () => {
       toast.success(`${ui.heading} item created`);
       queryClient.invalidateQueries({ queryKey: ['cms', type] });
-      setFormData({
-        title: '',
-        subtitle: '',
-        description: '',
-        link: '',
-        category: '',
-        sortOrder: 0,
-        image: null,
-        batch: '',
-        interns: '',
-        cta: 'Case Study',
-      });
+      setFormData(emptyForm);
     },
     onError: (error) => toast.error(error.message || 'Failed to create item'),
   });
@@ -110,30 +156,10 @@ const CmsManager = () => {
   const updateMutation = useMutation({
     mutationFn: async () => {
       if (!editingId) throw new Error('No item selected for update');
-      const payload = new FormData();
-      payload.append('title', formData.title);
-      payload.append('subtitle', formData.subtitle);
-      payload.append('description', formData.description);
-      if (!isColleges && !isStats) {
-        payload.append('category', formData.category);
+      if ((hasSlugAndDetail || isBlog) && !formData.slug.trim()) {
+        throw new Error('Slug is required (used for the page URL)');
       }
-      payload.append('sortOrder', String(formData.sortOrder || 0));
-      if (isProjects) {
-        payload.append('link', formData.link);
-        payload.append('meta', JSON.stringify({
-          batch: formData.batch,
-          interns: formData.interns,
-          cta: formData.cta || 'Case Study',
-        }));
-      } else if (isGallery) {
-        payload.append('meta', JSON.stringify({
-          batch: formData.subtitle,
-        }));
-      } else if (!isReviews && !isColleges && !isStats) {
-        payload.append('meta', '{}');
-      }
-      if (formData.image) payload.append('image', formData.image);
-      const res = await fetch(`${config.apiBaseUrl}/cms/${editingId}`, { method: 'PUT', body: payload });
+      const res = await fetch(`${config.apiBaseUrl}/cms/${editingId}`, { method: 'PUT', body: buildPayload() });
       const result = await res.json();
       if (!res.ok) throw new Error(result?.message || 'Failed to update item');
       return result;
@@ -142,18 +168,7 @@ const CmsManager = () => {
       toast.success(`${ui.heading} item updated`);
       queryClient.invalidateQueries({ queryKey: ['cms', type] });
       setEditingId(null);
-      setFormData({
-        title: '',
-        subtitle: '',
-        description: '',
-        link: '',
-        category: '',
-        sortOrder: 0,
-        image: null,
-        batch: '',
-        interns: '',
-        cta: 'Case Study',
-      });
+      setFormData(emptyForm);
     },
     onError: (error) => toast.error(error.message || 'Failed to update item'),
   });
@@ -173,6 +188,33 @@ const CmsManager = () => {
     onError: (error) => toast.error(error?.message || 'Failed to delete item'),
   });
 
+  const startEdit = (record) => {
+    const id = record?._id || record?.id;
+    if (!id) {
+      toast.error('Unable to edit: missing record id');
+      return;
+    }
+    setEditingId(id);
+    setFormData({
+      ...emptyForm,
+      title: record.title || '',
+      subtitle: record.subtitle || '',
+      description: record.description || '',
+      link: record.link || '',
+      category: record.category || '',
+      sortOrder: record.sortOrder || 0,
+      batch: record?.meta?.batch || '',
+      interns: record?.meta?.interns || '',
+      cta: record?.meta?.cta || 'Case Study',
+      slug: record.link || '',
+      iconKey: record?.meta?.iconKey || '',
+      longDesc: record?.meta?.longDesc || '',
+      features: Array.isArray(record?.meta?.features) ? record.meta.features.join('\n') : '',
+      idealFor: record?.meta?.idealFor || '',
+      content: record?.meta?.content || '',
+    });
+  };
+
   const columns = useMemo(() => {
     const base = [
       { title: ui.title, dataIndex: 'title' },
@@ -191,6 +233,18 @@ const CmsManager = () => {
     } else if (isGallery) {
       base.push({ title: 'Caption', dataIndex: 'description', render: (text) => <span>{text?.slice(0, 100)}</span> });
       base.push({ title: 'Category', dataIndex: 'category', render: (value) => value || '-' });
+    } else if (hasSlugAndDetail) {
+      base.push({ title: 'Slug', dataIndex: 'link', render: (value) => value || '-' });
+      base.push({ title: isProducts ? 'Industry' : 'Category', dataIndex: 'category', render: (value) => value || '-' });
+      base.push({ title: 'Icon', render: (_, record) => record?.meta?.iconKey || '-' });
+      base.push({ title: 'Features', render: (_, record) => (record?.meta?.features || []).length });
+    } else if (isDigitalServices) {
+      base.push({ title: 'Description', dataIndex: 'description', render: (text) => <span>{text?.slice(0, 100)}</span> });
+      base.push({ title: 'Icon', render: (_, record) => record?.meta?.iconKey || '-' });
+    } else if (isBlog) {
+      base.push({ title: 'Slug', dataIndex: 'link', render: (value) => value || '-' });
+      base.push({ title: 'Tag', dataIndex: 'category', render: (value) => value || '-' });
+      base.push({ title: 'Excerpt', dataIndex: 'description', render: (text) => <span>{text?.slice(0, 100)}</span> });
     }
     if (!isStats) {
       base.push({ title: 'Image', dataIndex: 'image', render: (image) => image ? <img src={`${config.serverBaseUrl}${image}`} alt="item" style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: isReviews ? 999 : 8 }} /> : '-' });
@@ -200,30 +254,7 @@ const CmsManager = () => {
       key: 'action',
       render: (_, record) => (
         <div className="d-flex gap-2">
-          <button
-            type="button"
-            className="btn btn-sm btn-info"
-            onClick={() => {
-              const id = record?._id || record?.id;
-              if (!id) {
-                toast.error('Unable to edit: missing record id');
-                return;
-              }
-              setEditingId(id);
-              setFormData({
-                title: record.title || '',
-                subtitle: record.subtitle || '',
-                description: record.description || '',
-                link: record.link || '',
-                category: record.category || '',
-                sortOrder: record.sortOrder || 0,
-                image: null,
-                batch: record?.meta?.batch || '',
-                interns: record?.meta?.interns || '',
-                cta: record?.meta?.cta || 'Case Study',
-              });
-            }}
-          >
+          <button type="button" className="btn btn-sm btn-info" onClick={() => startEdit(record)}>
             Edit
           </button>
           <button
@@ -247,7 +278,7 @@ const CmsManager = () => {
       ),
     });
     return base;
-  }, [ui, deleteMutation, isReviews, isProjects, isStats, isGallery]);
+  }, [ui, deleteMutation, isReviews, isProjects, isStats, isGallery, hasSlugAndDetail, isDigitalServices, isProducts, isBlog]);
 
   return (
     <>
@@ -268,22 +299,27 @@ const CmsManager = () => {
             <div className="row g-3">
               <div className="col-md-6"><input className="form-control" placeholder={ui.title} value={formData.title} onChange={(e) => setFormData((s) => ({ ...s, title: e.target.value }))} /></div>
               <div className="col-md-6"><input className="form-control" placeholder={ui.subtitle} value={formData.subtitle} onChange={(e) => setFormData((s) => ({ ...s, subtitle: e.target.value }))} /></div>
-              <div className="col-md-6">
-                {isReviews ? (
+
+              {isReviews ? (
+                <div className="col-md-6">
                   <select className="form-control" value={formData.category} onChange={(e) => setFormData((s) => ({ ...s, category: e.target.value }))}>
                     <option value="">Select Internship Domain</option>
                     {REVIEW_DOMAINS.map((domain) => <option key={domain} value={domain}>{domain}</option>)}
                   </select>
-                ) : (isProjects || isGallery) ? (
+                </div>
+              ) : (isProjects || isGallery || isServices || isProducts || isBlog) ? (
+                <div className="col-md-6">
                   <input className="form-control" placeholder={ui.category} value={formData.category} onChange={(e) => setFormData((s) => ({ ...s, category: e.target.value }))} />
-                ) : null}
-              </div>
+                </div>
+              ) : null}
+
               {isProjects && <div className="col-md-6"><input className="form-control" placeholder="Project URL (View Project / Live Demo / Case Study)" value={formData.link} onChange={(e) => setFormData((s) => ({ ...s, link: e.target.value }))} /></div>}
-              {!isProjects && !isGallery && !isColleges && !isStats && !isReviews && (
+              {!isProjects && !isGallery && !isColleges && !isStats && !isReviews && !isServices && !isProducts && !isDigitalServices && !isBlog && (
                 <div className="col-md-6">
                   <input className="form-control" placeholder={ui.category} value={formData.category} onChange={(e) => setFormData((s) => ({ ...s, category: e.target.value }))} />
                 </div>
               )}
+
               {isProjects && (
                 <>
                   <div className="col-md-4"><input className="form-control" placeholder="Batch / Team Name" value={formData.batch} onChange={(e) => setFormData((s) => ({ ...s, batch: e.target.value }))} /></div>
@@ -297,11 +333,70 @@ const CmsManager = () => {
                   </div>
                 </>
               )}
+
+              {hasSlugAndDetail && (
+                <>
+                  <div className="col-md-6">
+                    <label className="mb-1 d-block">Slug (URL path, e.g. "custom-software-development")</label>
+                    <input className="form-control" placeholder="url-slug" value={formData.slug} onChange={(e) => setFormData((s) => ({ ...s, slug: e.target.value.trim().toLowerCase().replace(/\s+/g, '-') }))} />
+                  </div>
+                  <div className="col-md-6">
+                    <label className="mb-1 d-block">Icon</label>
+                    <select className="form-control" value={formData.iconKey} onChange={(e) => setFormData((s) => ({ ...s, iconKey: e.target.value }))}>
+                      <option value="">Select an icon</option>
+                      {ICON_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                    </select>
+                  </div>
+                  {isProducts && (
+                    <div className="col-12">
+                      <label className="mb-1 d-block">Ideal For</label>
+                      <input className="form-control" placeholder="e.g. Schools, coaching institutes, and multi-branch education groups." value={formData.idealFor} onChange={(e) => setFormData((s) => ({ ...s, idealFor: e.target.value }))} />
+                    </div>
+                  )}
+                  <div className="col-12">
+                    <label className="mb-1 d-block">Overview (detail page long description)</label>
+                    <textarea className="form-control" rows={3} placeholder="Full description shown on the detail page" value={formData.longDesc} onChange={(e) => setFormData((s) => ({ ...s, longDesc: e.target.value }))} />
+                  </div>
+                  <div className="col-12">
+                    <label className="mb-1 d-block">Features (one per line)</label>
+                    <textarea className="form-control" rows={4} placeholder={'Feature one\nFeature two\nFeature three'} value={formData.features} onChange={(e) => setFormData((s) => ({ ...s, features: e.target.value }))} />
+                  </div>
+                </>
+              )}
+
+              {isDigitalServices && (
+                <div className="col-md-6">
+                  <label className="mb-1 d-block">Icon</label>
+                  <select className="form-control" value={formData.iconKey} onChange={(e) => setFormData((s) => ({ ...s, iconKey: e.target.value }))}>
+                    <option value="">Select an icon</option>
+                    {ICON_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                  </select>
+                </div>
+              )}
+
+              {isBlog && (
+                <>
+                  <div className="col-md-6">
+                    <label className="mb-1 d-block">Slug (URL path, e.g. "why-ai-adoption-matters")</label>
+                    <input className="form-control" placeholder="url-slug" value={formData.slug} onChange={(e) => setFormData((s) => ({ ...s, slug: e.target.value.trim().toLowerCase().replace(/\s+/g, '-') }))} />
+                  </div>
+                  <div className="col-12">
+                    <label className="mb-1 d-block">Full Post Content</label>
+                    <textarea className="form-control" rows={10} placeholder="Write the full blog post here. Separate paragraphs with a blank line." value={formData.content} onChange={(e) => setFormData((s) => ({ ...s, content: e.target.value }))} />
+                  </div>
+                </>
+              )}
+
               <div className="col-md-6"><input className="form-control" type="number" placeholder="Sort Order" value={formData.sortOrder} onChange={(e) => setFormData((s) => ({ ...s, sortOrder: e.target.value }))} /></div>
               {!isStats && <div className="col-md-6"><input className="form-control" type="file" accept="image/*" onChange={(e) => setFormData((s) => ({ ...s, image: e.target.files?.[0] || null }))} /></div>}
               <div className="col-12">
                 {(isColleges || isStats) ? null : (
-                  <textarea className="form-control" rows={3} placeholder={isReviews ? 'Review Message (Max 70 words)' : isProjects ? 'Project Description (2-4 lines)' : isGallery ? 'Caption / event summary' : 'Description / message'} value={formData.description} onChange={(e) => setFormData((s) => ({ ...s, description: e.target.value }))} />
+                  <>
+                    <label className="mb-1 d-block">
+                      {hasSlugAndDetail ? 'Short Description (used on listing cards)' : isDigitalServices ? 'Short Description' : isBlog ? 'Excerpt (used on listing cards)' : null}
+                    </label>
+                    <textarea className="form-control" rows={3} placeholder={isReviews ? 'Review Message (Max 70 words)' : isProjects ? 'Project Description (2-4 lines)' : isGallery ? 'Caption / event summary' : isBlog ? 'Short excerpt shown on the blog listing card' : hasSlugAndDetail ? 'Short description shown on listing cards' : 'Description / message'} value={formData.description} onChange={(e) => setFormData((s) => ({ ...s, description: e.target.value }))} />
+                  </>
                 )}
                 {isReviews && (
                   <small className="text-muted">
@@ -312,7 +407,7 @@ const CmsManager = () => {
               <div className="col-12 text-end d-flex justify-content-end gap-2">
                 {editingId && <button type="button" className="btn btn-secondary" onClick={() => {
                   setEditingId(null);
-                  setFormData({ title: '', subtitle: '', description: '', link: '', category: '', sortOrder: 0, image: null, batch: '', interns: '', cta: 'Case Study' });
+                  setFormData(emptyForm);
                 }}>Cancel</button>}
                 <button type="button" className="btn btn-primary" onClick={() => (editingId ? updateMutation.mutate() : createMutation.mutate())}>
                   {(createMutation.isPending || updateMutation.isPending) ? 'Saving...' : (editingId ? 'Update Item' : 'Save Item')}

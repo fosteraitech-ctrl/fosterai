@@ -359,7 +359,7 @@ const InternCourse = () => {
                   dataSource={tableData}
                 />
               ) : (
-                <div>No data available</div>
+                <p className="text-center text-muted my-4 mb-0">No courses assigned yet.</p>
               )}
             </div>
           </div>
